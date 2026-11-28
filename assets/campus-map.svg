@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 150 2000 1540" role="img" aria-labelledby="t d">
+  <title id="t">The Parkway Church campus map</title>
+  <desc id="d">Numbered markers: 1 main parking (east lot), 2 north parking, 3 west parking and drop-off, 4 west entrance, 5 south entrance with kids' check-in. Line drawing of The Parkway Church at 5600 Virginia Parkway, McKinney, TX. Main parking is east of the building, with more parking on the north and west sides. Driveways enter from Virginia Parkway, Flat Rock Drive and Joplin Drive.</desc>
+  <style>
+    .ln{fill:none;stroke:#23321D;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+    .thin{fill:none;stroke:#23321D;stroke-width:2;stroke-linecap:round;opacity:.55}
+    .dash{fill:none;stroke:#23321D;stroke-width:3;stroke-dasharray:26 22;opacity:.45}
+    .bldg{fill:none;stroke:#23321D;stroke-width:6;stroke-linejoin:round}
+    .roof{fill:none;stroke:#23321D;stroke-width:2;opacity:.5}
+    .street{font:600 30px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#23321D;opacity:.7;letter-spacing:.08em}
+    .label{font:600 30px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#23321D}
+    .small{font:500 24px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#23321D;opacity:.75}
+    .mark{fill:#23321D}
+    .mark-text{font:700 36px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#FFFFFF}
+  </style>
+
+  <!-- streets: edges solid, centre lines dashed -->
+  <line class="ln" x1="100" y1="160" x2="100" y2="995"/>
+  <line class="ln" x1="100" y1="1055" x2="100" y2="1425"/>
+  <line class="dash" x1="50" y1="160" x2="50" y2="1680"/>
+  <line class="ln" x1="1905" y1="160" x2="1905" y2="250"/>
+  <line class="ln" x1="1905" y1="325" x2="1905" y2="1425"/>
+  <line class="dash" x1="1952" y1="160" x2="1952" y2="1680"/>
+  <line class="ln" x1="0" y1="1425" x2="1290" y2="1425"/>
+  <line class="ln" x1="1360" y1="1425" x2="2000" y2="1425"/>
+  <line class="dash" x1="0" y1="1475" x2="2000" y2="1475"/>
+  <rect class="ln" x="-10" y="1525" width="2020" height="36" rx="18"/>
+  <line class="dash" x1="0" y1="1613" x2="2000" y2="1613"/>
+  <line class="ln" x1="0" y1="1665" x2="2000" y2="1665"/>
+
+  <text class="street" x="1000" y="1508" text-anchor="middle">VIRGINIA PKWY</text>
+  <text class="street" x="78" y="640" text-anchor="middle" transform="rotate(-90 78 640)">JOPLIN DR</text>
+  <text class="street" x="1940" y="900" text-anchor="middle" transform="rotate(90 1940 900)">FLAT ROCK DR</text>
+
+  <!-- drives and parking: one continuous outline, open where it meets a street -->
+  <path class="ln" d="M1905 250 H1650 V205 H830 V250 H350 V995 H100"/>
+  <path class="ln" d="M100 1055 H335 V1300 H640 V770 H430 V325 H1290 V1425"/>
+  <path class="ln" d="M1360 1425 V1290 H1700 V325 H1905"/>
+  <rect class="ln" x="470" y="815" width="110" height="150" rx="30"/>
+  <rect class="ln" x="1527" y="345" width="26" height="920" rx="13"/>
+
+  <!-- stalls -->
+  <g class="thin">
+    <path d="M870 205v45M910 205v45M950 205v45M990 205v45M1030 205v45M1070 205v45M1110 205v45M1150 205v45M1190 205v45M1230 205v45M1270 205v45M1310 205v45M1350 205v45M1390 205v45M1430 205v45M1470 205v45M1510 205v45M1550 205v45M1590 205v45M1630 205v45"/>
+    <path d="M1380 380h147M1380 430h147M1380 480h147M1380 530h147M1380 580h147M1380 630h147M1380 680h147M1380 730h147M1380 780h147M1380 830h147M1380 880h147M1380 930h147M1380 980h147M1380 1030h147M1380 1080h147M1380 1130h147M1380 1180h147M1380 1230h147"/>
+    <path d="M1553 380h147M1553 430h147M1553 480h147M1553 530h147M1553 580h147M1553 630h147M1553 680h147M1553 730h147M1553 780h147M1553 830h147M1553 880h147M1553 930h147M1553 980h147M1553 1030h147M1553 1080h147M1553 1130h147M1553 1180h147M1553 1230h147"/>
+    <path d="M580 1080h60M580 1115h60M580 1150h60M580 1185h60M580 1220h60M580 1255h60"/>
+    <path d="M400 1125v60M440 1125v60M480 1125v60M520 1125v60"/>
+  </g>
+
+  <!-- walkways -->
+  <g class="thin" style="opacity:.7">
+    <path d="M1078 1058V1425M1094 1058V1425"/>
+    <path d="M860 1175H1290M860 1191H1290"/>
+  </g>
+
+  <!-- playground + pavilion -->
+  <rect class="ln" x="1030" y="550" width="130" height="100" rx="20"/>
+  <path class="thin" d="M1055 625l25-50 25 50M1115 575v50M1135 575v50M1115 600h20"/>
+  <text class="small" x="1095" y="692" text-anchor="middle">Playground</text>
+  <circle class="ln" cx="678" cy="590" r="30"/>
+
+  <!-- building -->
+  <path class="bldg" d="M630 712H860V800H1030V716H1145V805H1290V900H1145V1056H1040V1135H860V1245H630Z"/>
+  <g class="roof">
+    <path d="M745 712V1245M630 915H860"/>
+    <path d="M860 800V1135M950 800V1135"/>
+    <path d="M1087 716V1056M1145 852H1290M1030 805L1145 900M1145 805L1030 900"/>
+  </g>
+
+  <!-- driveways in: arrows drawn on the drive -->
+  <g class="ln" style="stroke-width:6">
+    <path d="M1325 1415V1320M1302 1343L1325 1320L1348 1343"/>
+    <path d="M1895 288H1790M1813 265L1790 288L1813 311"/>
+    <path d="M110 1025H215M192 1002L215 1025L192 1048"/>
+  </g>
+
+  <!-- numbered markers; the matching callouts are HTML on the page -->
+  <g class="num">
+    <circle class="mark" cx="1462" cy="760" r="34"/><text class="mark-text" x="1462" y="773" text-anchor="middle">1</text>
+    <circle class="mark" cx="1240" cy="288" r="30"/><text class="mark-text" x="1240" y="301" text-anchor="middle" style="font-size:32px">2</text>
+    <circle class="mark" cx="490" cy="1240" r="30"/><text class="mark-text" x="490" y="1253" text-anchor="middle" style="font-size:32px">3</text>
+    <circle cx="630" cy="872" r="30" fill="#FFFFFF" stroke="#23321D" stroke-width="6"/><text x="630" y="885" text-anchor="middle" class="mark-text" style="fill:#23321D;font-size:32px">4</text>
+    <circle cx="1086" cy="1056" r="30" fill="#FFFFFF" stroke="#23321D" stroke-width="6"/><text x="1086" y="1069" text-anchor="middle" class="mark-text" style="fill:#23321D;font-size:32px">5</text>
+  </g>
+
+  <!-- north -->
+  <g transform="translate(1810 200)">
+    <circle class="ln" r="34" style="stroke-width:3"/>
+    <path d="M0 -22L11 14L0 7L-11 14Z" class="mark"/>
+    <text class="small" x="0" y="9" text-anchor="middle" style="opacity:0">N</text>
+  </g>
+</svg>
