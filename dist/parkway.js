@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.86. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.87. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"] inside the sticky nav: --announcement-height = its height (the nav's negative sticky top), removed with 0 when empty. */
 (function () {
@@ -2321,7 +2321,9 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 /* Parallax: [vci-parallax="true"] (bound to a component's Parallax prop) (Webflow writes "True"/"False", so the match ignores case) holds a photo that drifts down
    slower than the page as its section scrolls away. The room for the drift is built in Webflow: the
    image is taller than its frame and starts shifted up (home-hero_image: height 115%, top -15%), so
-   RATE must stay at or under that 15%. vci-parallax-rate overrides it (0–1). Off under reduced motion. */
+   RATE must stay at or under that 15%. vci-parallax-rate overrides it (0–1). Off under reduced motion, and
+   on phones (767px and down), where scroll-linked transforms judder; there the image's small-breakpoint
+   styles drop the extra room (top 0, height 100%), so nothing is cropped for a drift that never happens. */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var RATE = 0.15;
@@ -2332,9 +2334,11 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   }).filter(Boolean);
   if (!items.length) return;
 
+  var phone = matchMedia('(max-width: 767px)');
   var queued = false;
   function update() {
     queued = false;
+    if (phone.matches) return;
     var vh = innerHeight;
     items.forEach(function (it) {
       var r = it.el.getBoundingClientRect();
@@ -2344,10 +2348,17 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     });
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-  items.forEach(function (it) { it.media.style.willChange = 'transform'; });
+  function arm() {
+    items.forEach(function (it) {
+      it.media.style.willChange = phone.matches ? '' : 'transform';
+      if (phone.matches) it.media.style.transform = '';
+    });
+    queue();
+  }
+  if (phone.addEventListener) phone.addEventListener('change', arm);
+  arm();
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
-  update();
 })();
 
 /* ---- src/history.js ---- */
