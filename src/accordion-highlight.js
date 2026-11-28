@@ -52,19 +52,24 @@
     // it does, the highlight tracks the row frame by frame with its own glide switched off
     // (is-instant), so it moves with the accordion's own speed and curve instead of chasing it on
     // a different one. Once the row has held still for a few frames, gliding comes back.
+    // If the pointer moves to another question meanwhile, the highlight glides there instead of
+    // snapping, and keeps gliding after it while the rows are still shifting.
     var raf = 0;
+    function glideBack() { if (!(reduce && reduce.matches)) hl.classList.remove('is-instant'); }
     function follow() {
       cancelAnimationFrame(raf);
-      var start = Date.now(), lastH = -1, still = 0;
+      var start = Date.now(), row = lit, lastH = -1, lastY = NaN, still = 0;
       (function tick() {
-        if (!lit) return;
-        hl.classList.add('is-instant');
+        if (!lit) { glideBack(); return; }
+        if (lit === row) hl.classList.add('is-instant');
+        else glideBack();
         place(lit, null);
-        var h = lit.getBoundingClientRect().height;
-        still = Math.abs(h - lastH) < 0.5 ? still + 1 : 0;
-        lastH = h;
+        var r = lit.getBoundingClientRect(), y = r.top - frame.getBoundingClientRect().top;
+        still = Math.abs(r.height - lastH) < 0.5 && Math.abs(y - lastY) < 0.5 ? still + 1 : 0;
+        lastH = r.height;
+        lastY = y;
         if ((still < 4 || Date.now() - start < 120) && Date.now() - start < 2000) raf = requestAnimationFrame(tick);
-        else if (!(reduce && reduce.matches)) hl.classList.remove('is-instant');
+        else glideBack();
       })();
     }
     frame.addEventListener('click', follow);
