@@ -1,6 +1,6 @@
 /* Directions menu: any button whose "Open Modal" prop is "directions" ([data-modal-open="directions"]) opens the
    Webflow-built popover [vci-directions="menu"] (in the footer component, so it's on every page). Desktop: a small
-   menu right below the button (above it if there's no room), following it while the page scrolls. Phones (767px and
+   menu centred right below the button (above it if there's no room), following it while the page scrolls. Phones (767px and
    down): the popover's own small-breakpoint styles make it a bottom sheet, so it's left where the style panel puts it.
    Closing (click outside, Esc) is the browser's popover light dismiss. No popover support or no script: the button's
    own Google Maps link still works. */
@@ -18,7 +18,7 @@
   function place() {
     if (!anchor || sheet.matches) { menu.style.top = menu.style.left = ''; return; }
     var r = anchor.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
-    var left = Math.min(Math.max(r.left, EDGE), innerWidth - w - EDGE);
+    var left = Math.min(Math.max(r.left + r.width / 2 - w / 2, EDGE), innerWidth - w - EDGE); // centred under the button
     var top = r.bottom + GAP;
     if (top + h > innerHeight - EDGE && r.top - GAP - h >= EDGE) top = r.top - GAP - h;
     menu.style.left = left + 'px';
