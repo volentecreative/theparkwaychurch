@@ -1,4 +1,4 @@
-/* Sticky header: .is-hidden slides it up while scrolling down, off again scrolling up, at the top, on focus, or (desktop) when the pointer rests where it sits. Closes open dropdowns as it hides. */
+/* Sticky header: scrolling down it leaves with the page (1:1), then .is-hidden holds it out; it slides back in scrolling up, at the top, on focus, or (desktop) when the pointer rests where it sits. Closes open dropdowns as it hides. */
 (function () {
   var nav = document.querySelector('.nav_component');
   if (!nav) return;
@@ -8,9 +8,28 @@
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
     addEventListener(t, function () { user = true; }, { once: true, passive: true });
   });
+  // Scrolling down, the header leaves 1:1 with the page (out = px moved up so far, set inline with
+  // no transition); once fully out, .is-hidden takes over at the same spot. Coming back slides in.
+  var out = 0;
+  function push(px) {
+    out = Math.min(Math.max(px, 0), nav.offsetHeight);
+    if (out >= nav.offsetHeight) { hide(true); return; }
+    nav.style.transition = 'none';
+    nav.style.transform = 'translateY(' + -out + 'px)';
+  }
   function hide(on) {
+    if (!on) {
+      out = 0;
+      nav.style.transform = '';
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) nav.style.transition = '';
+    }
     if (on === nav.classList.contains('is-hidden')) return;
+    if (on) { out = nav.offsetHeight; nav.style.transform = ''; }
     nav.classList.toggle('is-hidden', on);
+    if (on && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      nav.offsetWidth; // apply the class with the glide still off, then turn it back on for the way in
+      nav.style.transition = '';
+    }
     if (on) Array.prototype.forEach.call(nav.querySelectorAll('.w-dropdown-list.w--open'), function (l) {
       var dd = l.parentElement;
       if (!dd.contains(document.activeElement) && window.jQuery) jQuery(dd).triggerHandler('w-close');
@@ -22,9 +41,13 @@
     last = y;
     if (!user || Math.abs(d) > innerHeight) { travel = 0; return; }
     travel = d * travel > 0 ? travel + d : d;
-    if (y < nav.offsetHeight) hide(false);
-    else if (travel > 6) hide(true);
-    else if (travel < -6) hide(false);
+    if (d > 0) {
+      // Above the point where it sticks (e.g. while the announcement bar scrolls off), the page already carries it.
+      var stick = nav.parentElement.getBoundingClientRect().top + y - (parseFloat(getComputedStyle(nav).top) || 0);
+      var past = y - Math.max(y - d, stick);
+      if (past > 0 && !nav.classList.contains('is-hidden')) push(out + past);
+    }
+    else if (travel < -6 || y <= 0) hide(false);
   }, { passive: true });
   nav.addEventListener('focusin', function () { hide(false); });
 
