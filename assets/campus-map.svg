@@ -1,93 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 150 2000 1540" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 0 554 346" role="img" aria-labelledby="t d">
   <title id="t">The Parkway Church campus map</title>
-  <desc id="d">Numbered markers: 1 main parking (east lot), 2 north parking, 3 west parking and drop-off, 4 west entrance, 5 south entrance with kids' check-in. Line drawing of The Parkway Church at 5600 Virginia Parkway, McKinney, TX. Main parking is east of the building, with more parking on the north and west sides. Driveways enter from Virginia Parkway, Flat Rock Drive and Joplin Drive.</desc>
+  <desc id="d">Map of The Parkway Church, 5600 Virginia Pkwy, McKinney, TX. Numbered markers: 1 main parking (east lot, off Virginia Pkwy and Flat Rock Dr), 2 north parking, 3 west parking and drop-off (off Joplin Dr), 4 west entrance, 5 south entrance with kids' check-in.</desc>
   <style>
-    .ln{fill:none;stroke:#23321D;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-    .thin{fill:none;stroke:#23321D;stroke-width:2;stroke-linecap:round;opacity:.55}
-    .dash{fill:none;stroke:#23321D;stroke-width:3;stroke-dasharray:26 22;opacity:.45}
-    .bldg{fill:none;stroke:#23321D;stroke-width:6;stroke-linejoin:round}
-    .roof{fill:none;stroke:#23321D;stroke-width:2;opacity:.5}
-    .street{font:600 30px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#23321D;opacity:.7;letter-spacing:.08em}
-    .label{font:600 30px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#23321D}
-    .small{font:500 24px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#23321D;opacity:.75}
-    .mark{fill:#23321D}
-    .mark-text{font:700 36px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#FFFFFF}
+    .ln{fill:none;stroke:#23321D;stroke-width:.75;stroke-linecap:round;stroke-linejoin:round}
+    .st{font:600 7px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#23321D;opacity:.6;letter-spacing:.12em;text-anchor:middle}
+    .lot{fill:#23321D}
+    .door{fill:#fff;stroke:#23321D;stroke-width:1.25}
+    .n-lot,.n-door{font:700 7.75px system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;text-anchor:middle}
+    .n-lot{fill:#fff}
+    .n-door{fill:#23321D}
   </style>
-
-  <!-- streets: edges solid, centre lines dashed -->
-  <line class="ln" x1="100" y1="160" x2="100" y2="995"/>
-  <line class="ln" x1="100" y1="1055" x2="100" y2="1425"/>
-  <line class="dash" x1="50" y1="160" x2="50" y2="1680"/>
-  <line class="ln" x1="1905" y1="160" x2="1905" y2="250"/>
-  <line class="ln" x1="1905" y1="325" x2="1905" y2="1425"/>
-  <line class="dash" x1="1952" y1="160" x2="1952" y2="1680"/>
-  <line class="ln" x1="0" y1="1425" x2="1290" y2="1425"/>
-  <line class="ln" x1="1360" y1="1425" x2="2000" y2="1425"/>
-  <line class="dash" x1="0" y1="1475" x2="2000" y2="1475"/>
-  <rect class="ln" x="-10" y="1525" width="2020" height="36" rx="18"/>
-  <line class="dash" x1="0" y1="1613" x2="2000" y2="1613"/>
-  <line class="ln" x1="0" y1="1665" x2="2000" y2="1665"/>
-
-  <text class="street" x="1000" y="1508" text-anchor="middle">VIRGINIA PKWY</text>
-  <text class="street" x="78" y="640" text-anchor="middle" transform="rotate(-90 78 640)">JOPLIN DR</text>
-  <text class="street" x="1940" y="900" text-anchor="middle" transform="rotate(90 1940 900)">FLAT ROCK DR</text>
-
-  <!-- drives and parking: one continuous outline, open where it meets a street -->
-  <path class="ln" d="M1905 250 H1650 V205 H830 V250 H350 V995 H100"/>
-  <path class="ln" d="M100 1055 H335 V1300 H640 V770 H430 V325 H1290 V1425"/>
-  <path class="ln" d="M1360 1425 V1290 H1700 V325 H1905"/>
-  <rect class="ln" x="470" y="815" width="110" height="150" rx="30"/>
-  <rect class="ln" x="1527" y="345" width="26" height="920" rx="13"/>
-
-  <!-- stalls -->
-  <g class="thin">
-    <path d="M870 205v45M910 205v45M950 205v45M990 205v45M1030 205v45M1070 205v45M1110 205v45M1150 205v45M1190 205v45M1230 205v45M1270 205v45M1310 205v45M1350 205v45M1390 205v45M1430 205v45M1470 205v45M1510 205v45M1550 205v45M1590 205v45M1630 205v45"/>
-    <path d="M1380 380h147M1380 430h147M1380 480h147M1380 530h147M1380 580h147M1380 630h147M1380 680h147M1380 730h147M1380 780h147M1380 830h147M1380 880h147M1380 930h147M1380 980h147M1380 1030h147M1380 1080h147M1380 1130h147M1380 1180h147M1380 1230h147"/>
-    <path d="M1553 380h147M1553 430h147M1553 480h147M1553 530h147M1553 580h147M1553 630h147M1553 680h147M1553 730h147M1553 780h147M1553 830h147M1553 880h147M1553 930h147M1553 980h147M1553 1030h147M1553 1080h147M1553 1130h147M1553 1180h147M1553 1230h147"/>
-    <path d="M580 1080h60M580 1115h60M580 1150h60M580 1185h60M580 1220h60M580 1255h60"/>
-    <path d="M400 1125v60M440 1125v60M480 1125v60M520 1125v60"/>
+  <g class="ln">
+    <path d="M145.68 170.4V145.9H194.27V197.03"/>
+    <path d="M145.68 197.03H194.27V276.12H145.68Z"/>
+    <path d="M166.62 197.03V170.4H140.19V199.01H145.68"/>
+    <path d="M169.98 276.12V197.03"/>
+    <path d="M169.98 170.4V145.9"/>
+    <path d="M201.6 207.72H238V249.56H201.6Z"/>
+    <path d="M219.8 207.72V249.56"/>
+    <path d="M204.12 183.18H273.89"/>
+    <path d="M264.53 219.78L251.22 206.46L238 219.78"/>
+    <path d="M287.14 196.14L273.89 183.18L287.14 169.98"/>
+    <path d="M264.53 149.7L251.22 163.04L238 149.7"/>
+    <path d="M251.22 206.46V163.04"/>
+    <path d="M194.27 219.78H201.6"/>
+    <path d="M194.27 173.23H204.12"/>
+    <path d="M256.57 230.41L251.22 225.06L245.96 230.41"/>
+    <path d="M251.22 225.06V215.64"/>
+    <path d="M301.54 175.95L295.3 183.18L301.54 190.06"/>
+    <path d="M287.14 175.95V169.98H264.53V149.7H238V169.98H204.12V196.14H238V219.78H245.96V230.41H256.57V219.78H264.53V196.14H287.14V190.06H301.54V175.95H287.14"/>
+    <path d="M295.3 183.18H273.89"/>
+    <path d="M8.8 0V202.89C8.8 209.79 14.5 215.64 21.54 215.64H63.85C68.89 215.64 72.97 211.42 72.97 206.46V33H187.81V25.19H390.74V35.63H430.76C435.5 35.63 439.35 31.78 439.35 27.04V0"/>
+    <path d="M248.98 230.41V258.28"/>
+    <path d="M253.55 230.41V258.28"/>
+    <path d="M256.57 228.54H289.99"/>
+    <path d="M256.57 223.96H289.99"/>
+    <path d="M100.33 160.37H96.32C92.99 160.37 90.33 163.04 90.33 166.31V167.73C90.33 168.71 90.76 169.23 91.51 169.23H100.33V209.13H90.76C89.98 209.13 89.33 209.79 89.33 210.58C89.33 213.86 91.51 216.52 95.41 216.52H96.32C106 216.52 113.73 209.13 114.73 199.7C114.73 199.01 114.12 198.09 113.16 198.09H103.46V179.43H113.73C114.73 179.43 115.21 178.68 115.21 177.81C114.12 168.71 106.54 160.37 100.33 160.37"/>
+    <path d="M134.32 171.47H134.32C133.22 171.47 131.92 172.6 131.92 174.1V190.06C131.92 191.2 133.22 192.45 134.32 192.45C135.72 192.45 136.85 191.2 136.85 190.06V174.1C136.85 172.6 135.72 171.47 134.32 171.47"/>
+    <path d="M145.68 199.01C143.77 205.22 133.8 205.98 131.92 209.79C131.92 210.58 132.56 211.42 133.22 211.42H145.68"/>
+    <path d="M103.46 249.56V272.65H112.22C113.16 272.65 114.12 273.52 114.12 274.54C114.12 277.25 112.22 279.46 109.27 279.46H94.18C92.84 279.46 91.51 278.87 90.76 277.99C89.86 277.1 89.33 276.12 89.33 274.54C89.33 273.47 90.33 272.65 91.51 272.65H100.33V243.83H91.51C90.33 243.83 89.33 242.57 89.33 241.68V239.19C89.33 234.91 92.79 231.45 97.07 231.45C106.49 231.45 114.12 239.19 114.12 248.5C114.12 249.09 113.73 249.56 113.16 249.56C111.01 249.56 106.41 249.56 103.46 249.56"/>
+    <path d="M145.68 167.73C145.68 161.39 137.79 159.05 131.47 156.08C130.33 155.55 130.83 153.82 131.92 153.82H142.6V145.9H117.32"/>
+    <path d="M323.79 242.57H329.92C330.63 242.57 331.2 243.17 331.2 243.83V252.36C331.2 253.06 330.63 253.63 329.92 253.63H317.55C316.31 253.63 315.27 252.36 315.27 251.32V51.27C315.27 50.24 316.31 48.96 317.55 48.96H321.48C322.76 48.96 323.79 50.24 323.79 51.27V182.14H329.92C330.63 182.14 331.2 182.71 331.2 183.18V191.2C331.2 191.9 330.63 192.45 329.92 192.45H323.79V242.57"/>
+    <path d="M356.33 176.5V51.27C356.33 50.24 357.36 48.96 358.64 48.96H362.54C363.81 48.96 364.85 50.24 364.85 51.27V174.1H370.96C371.67 174.1 372.24 174.69 372.24 175.43V183.18C372.24 183.88 371.67 184.45 370.96 184.45H364.85V280.29H370.54C371.48 280.29 372.24 281.15 372.24 282.47H372.24C372.24 283.2 371.48 283.96 370.54 283.96H352.17C350.99 283.96 350.03 283.48 349.15 282.47C348.35 282.47 347.9 280.79 347.9 279.46C347.9 278.67 348.74 277.99 349.6 277.99H356.33V186.83H350.03C349.15 186.83 348.74 186.26 348.74 185.55V177.81C348.74 177.09 349.15 176.5 350.03 176.5H356.33"/>
+    <path d="M542 48.96H476.5C471.76 48.96 467.91 52.81 467.91 57.57V309.52C467.91 317.9 474.71 324.69 483.09 324.69H513.69"/>
+    <path d="M542 26.62H476.5C471.76 26.62 467.91 22.78 467.91 18.04V0"/>
+    <path d="M301.54 216C301.54 206.46 289.99 209.13 289.99 196.14V190.06"/>
+    <path d="M289.99 175.95V168.71C289.99 155.7 301.54 158.04 301.54 148.85V148.11C301.54 146.89 300.54 145.9 299.33 145.9H289.99V126.28H299.33C300.54 126.28 301.54 125.29 301.54 124.07V57.57C301.54 52.07 297.06 47.59 291.55 47.59H205.81C200.3 47.59 195.82 52.07 195.82 57.57V90.58H179.37V57.57C179.37 52.06 174.9 47.59 169.38 47.59H117.32H103.46C95.41 47.59 89.33 53.98 89.33 61.87V131.63C89.33 139.51 95.41 145.9 103.46 145.9H117.32"/>
+    <path d="M145.68 276.12V282.47C145.68 283.96 144.68 285.13 143.45 285.13H132.56C131.47 285.13 130.83 285.91 130.83 286.86V291.85C130.83 292.96 130.05 293.73 129.1 293.73H95.41C83.08 293.73 72.97 283.62 72.97 271.15V239.54C72.97 234.5 68.89 230.41 63.85 230.41H21.54C14.5 230.41 8.8 236.12 8.8 243.17V299.25C8.8 307.63 15.5 314.42 23.97 314.42H131.92C176.21 314.42 200.49 324.69 218.17 324.69H288.11C295.3 324.69 301.54 318.56 301.54 311.32V282.47V280.29C301.54 272.65 295.3 266.81 288.11 266.81H201.6C201.6 266.81 201.6 258.28 201.6 258.28H288.11C295.3 258.28 301.54 252.36 301.54 244.83C301.54 243.83 300.54 242.57 299.33 242.57H289.99V218.21H299.33C300.54 218.21 301.54 217.22 301.54 216"/>
+    <path d="M253.55 266.81V314.76H301.08"/>
+    <path d="M248.98 266.81V314.76H214.06C205.81 314.76 204.45 308.46 192.45 308.46H19.18V303.03C19.18 298.23 13.41 295.77 13.41 291.85V233.35"/>
+    <path d="M299.33 318.56H208.39C202.28 318.56 203.13 314.76 193.81 314.76H145.68"/>
+    <path d="M315.72 314.76H438.41"/>
+    <path d="M317.55 318.56H436.36"/>
+    <path d="M8.8 290.35C8.8 300.45 15.5 297.8 15.5 308.46H11.91"/>
+    <path d="M13.41 212.7V0"/>
+    <path d="M397.36 48.96H391.22C390.74 48.96 389.94 49.53 389.94 50.24V52.37C389.94 53.08 390.74 53.65 391.22 53.65H397.36H397.36V174.1H397.36H391.22C390.74 174.1 389.94 174.74 389.94 175.43V183.18C389.94 183.88 390.74 184.45 391.22 184.45H397.36H397.36V280.29C397.36 281.42 398.42 282.47 399.7 282.47H426.4V301.76H320.36C317.55 301.76 315.27 304.04 315.27 306.85V311.32C315.27 318.56 321.48 324.69 328.65 324.69H424.17C432.55 324.69 439.35 317.9 439.35 309.52V56.47C439.35 52.37 435.99 48.96 431.85 48.96H397.36"/>
   </g>
-
-  <!-- walkways -->
-  <g class="thin" style="opacity:.7">
-    <path d="M1078 1058V1425M1094 1058V1425"/>
-    <path d="M860 1175H1290M860 1191H1290"/>
-  </g>
-
-  <!-- playground + pavilion -->
-  <rect class="ln" x="1030" y="550" width="130" height="100" rx="20"/>
-  <path class="thin" d="M1055 625l25-50 25 50M1115 575v50M1135 575v50M1115 600h20"/>
-  <text class="small" x="1095" y="692" text-anchor="middle">Playground</text>
-  <circle class="ln" cx="678" cy="590" r="30"/>
-
-  <!-- building -->
-  <path class="bldg" d="M630 712H860V800H1030V716H1145V805H1290V900H1145V1056H1040V1135H860V1245H630Z"/>
-  <g class="roof">
-    <path d="M745 712V1245M630 915H860"/>
-    <path d="M860 800V1135M950 800V1135"/>
-    <path d="M1087 716V1056M1145 852H1290M1030 805L1145 900M1145 805L1030 900"/>
-  </g>
-
-  <!-- driveways in: arrows drawn on the drive -->
-  <g class="ln" style="stroke-width:6">
-    <path d="M1325 1415V1320M1302 1343L1325 1320L1348 1343"/>
-    <path d="M1895 288H1790M1813 265L1790 288L1813 311"/>
-    <path d="M110 1025H215M192 1002L215 1025L192 1048"/>
-  </g>
-
-  <!-- numbered markers; the matching callouts are HTML on the page -->
-  <g class="num">
-    <circle class="mark" cx="1462" cy="760" r="34"/><text class="mark-text" x="1462" y="773" text-anchor="middle">1</text>
-    <circle class="mark" cx="1240" cy="288" r="30"/><text class="mark-text" x="1240" y="301" text-anchor="middle" style="font-size:32px">2</text>
-    <circle class="mark" cx="490" cy="1240" r="30"/><text class="mark-text" x="490" y="1253" text-anchor="middle" style="font-size:32px">3</text>
-    <circle cx="630" cy="872" r="30" fill="#FFFFFF" stroke="#23321D" stroke-width="6"/><text x="630" y="885" text-anchor="middle" class="mark-text" style="fill:#23321D;font-size:32px">4</text>
-    <circle cx="1086" cy="1056" r="30" fill="#FFFFFF" stroke="#23321D" stroke-width="6"/><text x="1086" y="1069" text-anchor="middle" class="mark-text" style="fill:#23321D;font-size:32px">5</text>
-  </g>
-
-  <!-- north -->
-  <g transform="translate(1810 200)">
-    <circle class="ln" r="34" style="stroke-width:3"/>
-    <path d="M0 -22L11 14L0 7L-11 14Z" class="mark"/>
-    <text class="small" x="0" y="9" text-anchor="middle" style="opacity:0">N</text>
+  <text class="st" x="224" y="340">VIRGINIA PKWY</text>
+  <text class="st" transform="translate(3 120) rotate(-90)">JOPLIN DR</text>
+  <text class="st" transform="translate(453.6 150) rotate(90)">FLAT ROCK DR</text>
+  <g>
+    <circle cx="339.0" cy="142.0" r="6.75" class="lot"/><text x="339.0" y="144.8" class="n-lot">1</text><circle cx="289.0" cy="36.4" r="6.75" class="lot"/><text x="289.0" y="39.2" class="n-lot">2</text><circle cx="130.0" cy="252.0" r="6.75" class="lot"/><text x="130.0" y="254.8" class="n-lot">3</text><circle cx="153.4" cy="184.7" r="6.75" class="door"/><text x="153.4" y="187.5" class="n-door">4</text><circle cx="251.3" cy="240.0" r="6.75" class="door"/><text x="251.3" y="242.8" class="n-door">5</text>
   </g>
 </svg>
