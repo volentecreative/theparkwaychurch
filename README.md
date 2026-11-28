@@ -22,6 +22,7 @@ measurements and mobile menu) still comes from
 | `src/reveal-early.js` | Head: holds reveal targets invisible from before the first paint, so on-screen content enters on load instead of flashing. |
 | `src/nav-dropdown.js` | Connected nav dropdowns (see below). |
 | `src/accordion-highlight.js` | Gliding hover highlight on accordion questions, same as the nav's (see below). |
+| `src/directions-menu.js` | Buttons with Open Modal = `directions` open the footer's Webflow popover `[vci-directions="menu"]` (Google Maps / Apple Maps): a menu under the button on desktop, a bottom sheet (small-breakpoint styles) on phones. Without it, the button's Google Maps link still works. |
 | `src/form-submit.js` | Lets a button component (in `[vci-form="submit"]`) submit its form through the hidden native submit button. Used on /connect. |
 | `src/seasons.js` | Swaps `vci-season="name"` text for the current season, from the Seasons CMS collection. |
 | `src/events-calendar.js` | Month calendar on /events, built from the Events Collection List (see below). |
