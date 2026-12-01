@@ -19,7 +19,9 @@
     }
     if (input.required && !v && input.value) msg = 'Please fill out this field.';
     input.setCustomValidity(msg);
-    return input.checkValidity();
+    // validity.valid, not checkValidity(): that fires an 'invalid' event, which would mark empty
+    // required fields red on page load.
+    return input.validity.valid;
   }
   function mark(input, on) {
     var field = input.closest('.input_field');
@@ -40,6 +42,7 @@
       if (input.type === 'email') input.setAttribute('inputmode', 'email');
       input.addEventListener('input', function () {
         var ok = check(input);
+        if (!ok) touched = true;
         if (touched || ok) mark(input, !ok);
       });
       input.addEventListener('blur', function () {
