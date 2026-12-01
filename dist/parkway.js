@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.90. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.91. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"] inside the sticky nav: --announcement-height = its height (the nav's negative sticky top), removed with 0 when empty. */
 (function () {
@@ -2368,21 +2368,22 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 })();
 
 /* ---- src/depth-parallax.js ---- */
-/* Depth parallax: [vci-depth="true"] (bound to home_hero's Depth effect prop; Webflow writes "True"/"False",
-   so the match ignores case) on the wrapper of a photo swaps the photo for antfu's <img-auto-parallax>
-   (MIT, https://github.com/antfu/img-auto-parallax), which shifts precomputed depth layers as the pointer
-   moves. Attributes on the same wrapper:
+/* Depth parallax: [vci-depth="true"] (Webflow writes "True"/"False", so the match ignores case) on the
+   wrapper of a photo swaps the photo for antfu's <img-auto-parallax> (MIT,
+   https://github.com/antfu/img-auto-parallax), which shifts precomputed depth layers as the pointer moves
+   over that photo. Used on the /about/history timeline (wrappers bound to the History collection's
+   "Image depth map" / "Image 2 depth map" fields). Attributes on the same wrapper:
      vci-depth-map        URL of the photo's grayscale depth PNG (near = bright). Required: without it the
-                          effect stays off, so visitors never download the ~48 MB in-browser depth model.
+                          photo stays plain, so visitors never download the ~48 MB in-browser depth model.
                           Make one with `npx img-auto-parallax-build precompute photo.jpg` (about 1 s).
      vci-depth-intensity  1-10 (default 3), mapped to the library's strength 0.01-0.10.
-     vci-depth-focus      true: keep what's under the pointer sharp and blur the rest by depth.
-     vci-depth-focus-x/-y Resting focus point, in % of the photo (default 50/50). While the pointer is away,
-                          whatever sits at this depth stays sharp; it's read from the depth map.
+     vci-depth-focus      true: keep what's under the pointer sharp and blur the rest by depth (off by default).
+     vci-depth-focus-x/-y Resting focus point, in % of the photo (default 50/50), read from the depth map.
    Desktop only (hover + fine pointer), off under reduced motion and without WebGPU, where nothing is
-   downloaded and the plain photo stays. The library loads from jsDelivr after the page has loaded.
-   The new element takes over the photo's classes, so its size, crop and the scroll drift in
-   parallax.js (which finds its target on every frame) carry over unchanged. */
+   downloaded and the plain photo stays. The library loads from jsDelivr after the page has loaded, and each
+   photo starts only as it nears the viewport. The pointer is tracked on the window and tested against each
+   photo's box, so text laid over a photo doesn't interrupt it. The new element takes over the photo's
+   classes, so size, crop and the scroll drift in parallax.js carry over unchanged. */
 (function () {
   if (!('gpu' in navigator) || !window.isSecureContext) return;
   if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2390,14 +2391,36 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 
   var LIB = 'https://cdn.jsdelivr.net/npm/img-auto-parallax-cdn@0.2.1/dist/define.mjs';
   var wraps = Array.prototype.filter.call(document.querySelectorAll('[vci-depth="true" i]'), function (el) {
-    return el.getAttribute('vci-depth-map') && el.querySelector('img');
+    var img = el.querySelector('img');
+    return el.getAttribute('vci-depth-map') && img && img.getAttribute('src');
   });
   if (!wraps.length) return;
 
+  var lib, live = [];
+
   function start() {
-    import(LIB).then(function () {
-      wraps.forEach(setup);
-    }).catch(function () { /* stay a plain photo */ });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        lib = lib || import(LIB);
+        lib.then(function () { setup(e.target); }).catch(function () { /* stay a plain photo */ });
+      });
+    }, { rootMargin: '300px 0px' });
+    wraps.forEach(function (w) { io.observe(w); });
+
+    addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      live.forEach(function (it) {
+        var r = it.el.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        if (x >= 0 && x <= 1 && y >= 0 && y <= 1) { it.on = true; it.el.setPointer(x * 2 - 1, y * 2 - 1); }
+        else if (it.on) { it.on = false; it.el.setPointer(null); }
+      });
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', function () {
+      live.forEach(function (it) { if (it.on) { it.on = false; it.el.setPointer(null); } });
+    });
   }
 
   function setup(wrap) {
@@ -2405,7 +2428,6 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     var intensity = parseFloat(wrap.getAttribute('vci-depth-intensity'));
     if (isNaN(intensity)) intensity = 3;
     intensity = Math.min(Math.max(intensity, 1), 10);
-    var focus = /^true$/i.test(wrap.getAttribute('vci-depth-focus') || '');
 
     var el = document.createElement('img-auto-parallax');
     el.setAttribute('src', img.currentSrc || img.src);
@@ -2414,27 +2436,14 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     el.setAttribute('trigger', 'manual');
     el.setAttribute('strength', (intensity / 100).toFixed(3));
     el.setAttribute('smoothing', '300');
-    if (focus) el.setAttribute('defocus', '0.4');
+    if (/^true$/i.test(wrap.getAttribute('vci-depth-focus') || '')) {
+      el.setAttribute('defocus', '0.4');
+      focusAt(wrap, el);
+    }
     el.className = img.className;
-    el.style.cssText = img.style.cssText; // keeps the current scroll-drift transform
+    el.style.cssText = img.style.cssText; // keeps any current scroll-drift transform
     img.replaceWith(el);
-
-    focusAt(wrap, el);
-
-    // Steer from anywhere inside the hero's box, including the nav and announcement bar that float over
-    // it from outside the section (their events never reach the section), so listen on the window.
-    var area = wrap.closest('section') || wrap;
-    var active = false;
-    addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      var r = area.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      if (x >= 0 && x <= 1 && y >= 0 && y <= 1) { active = true; el.setPointer(x * 2 - 1, y * 2 - 1); }
-      else if (active) { active = false; el.setPointer(null); }
-    }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', function () {
-      if (active) { active = false; el.setPointer(null); }
-    });
+    live.push({ el: el, on: false });
   }
 
   // Resting focus: sample the depth map around the focus point and hand that depth to focus-depth.
