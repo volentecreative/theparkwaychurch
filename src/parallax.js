@@ -7,10 +7,12 @@
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var RATE = 0.15;
+  // Looked up on every frame: depth-parallax.js may swap the <img> for <img-auto-parallax> after load.
+  var MEDIA = 'img-auto-parallax, img, picture, video';
+  function media(it) { return it.el.querySelector(MEDIA); }
   var items = Array.prototype.map.call(document.querySelectorAll('[vci-parallax="true" i]'), function (el) {
-    var media = el.querySelector('img, picture, video');
     var rate = parseFloat(el.getAttribute('vci-parallax-rate'));
-    return media && { el: el, media: media, rate: isNaN(rate) ? RATE : Math.min(Math.max(rate, 0), 1) };
+    return el.querySelector(MEDIA) && { el: el, rate: isNaN(rate) ? RATE : Math.min(Math.max(rate, 0), 1) };
   }).filter(Boolean);
   if (!items.length) return;
 
@@ -24,14 +26,15 @@
       var r = it.el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh) return; // off screen: leave it where it is
       var y = Math.min(Math.max(-r.top, 0), r.height) * it.rate;
-      it.media.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+      var m = media(it); if (m) m.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
     });
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
   function arm() {
     items.forEach(function (it) {
-      it.media.style.willChange = phone.matches ? '' : 'transform';
-      if (phone.matches) it.media.style.transform = '';
+      var m = media(it); if (!m) return;
+      m.style.willChange = phone.matches ? '' : 'transform';
+      if (phone.matches) m.style.transform = '';
     });
     queue();
   }
