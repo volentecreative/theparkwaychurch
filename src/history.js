@@ -10,14 +10,33 @@
      through the sticky full-screen frame; the progress bar fills and the "Scroll to continue" hint
      gets is-done at the end. Narrower: the panels stack (styled in Webflow), nothing is set here.
    - Smooth scroll: when the page loads Lenis (History page footer code), it is started here.
-     Off under reduced motion; touch keeps native scrolling. */
+     Off under reduced motion; touch keeps native scrolling.
+   - Sideways trackpad swipes move the timeline too (as well as scrolling down), but only while the
+     timeline is on screen; elsewhere a sideways swipe keeps the browser's back/forward gesture. */
 (function () {
   var section = document.querySelector('[vci-history="section"]');
   if (!section) return;
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (window.Lenis && !reduce && !window.__lenis) window.__lenis = new window.Lenis({ autoRaf: true, lerp: 0.09 });
+  // Is the sideways timeline on screen (wide layout only)? Then a sideways swipe scrolls the page.
+  function sideways() {
+    if (!dist) return false;
+    var r = section.getBoundingClientRect();
+    return r.top < innerHeight && r.bottom > 0;
+  }
+  if (window.Lenis && !reduce && !window.__lenis) {
+    window.__lenis = new window.Lenis({
+      autoRaf: true, lerp: 0.09, gestureOrientation: 'both',
+      virtualScroll: function (d) { return Math.abs(d.deltaX) > Math.abs(d.deltaY) ? sideways() : true; }
+    });
+  } else if (!window.__lenis) {
+    addEventListener('wheel', function (e) {
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !sideways()) return;
+      e.preventDefault();
+      scrollBy(0, e.deltaX);
+    }, { passive: false });
+  }
 
   each(section.querySelectorAll('[vci-history-layout]'), function (item) {
     var v = (item.getAttribute('vci-history-layout') || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
