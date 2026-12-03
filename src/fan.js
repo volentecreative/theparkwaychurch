@@ -9,7 +9,7 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var REACH = 0.5;   // how far toward the featured photo a side photo starts (1 = fully behind it)
   var SCALE = 0.06;  // how much smaller a photo is at its starting point
-  var EASE = 0.12;   // smoothing: share of the remaining distance covered each frame (lower = softer)
+  var EASE = 0.06;   // smoothing: share of the remaining distance covered each frame (lower = softer)
   var rows = Array.prototype.map.call(document.querySelectorAll('[vci-fan="true" i]'), function (el) {
     var kids = Array.prototype.slice.call(el.children);
     var hub = kids.filter(function (k) { return k.classList.contains('is-featured'); })[0] || kids[Math.floor(kids.length / 2)];
