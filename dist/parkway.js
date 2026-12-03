@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.98. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.99. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"] inside the sticky nav: --announcement-height = its height (the nav's negative sticky top), removed with 0 when empty. */
 (function () {
@@ -2450,9 +2450,10 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 /* Strip drift: [vci-carousel="true"] on a row of photos (image_strip's image-strip_list). The photos drift
    slowly and continuously to the left along the arch Webflow lays out: each photo's position, size and
    height are worked out from where it is along the row: size and height follow one smooth swell that
-   peaks at the middle place (sizes and gap measured from Webflow's layout), and positions are chained
-   from the photo nearest the middle so neighbours keep Webflow's exact gap. A photo grows and rises as it nears the middle and settles lower
-   as it heads out.
+   peaks at the middle place and runs out to just past each edge (sizes and gap measured from Webflow's
+   layout), and positions are chained from the photo nearest the middle so neighbours keep Webflow's exact
+   gap. A photo grows, rises and comes into focus as it nears the middle, and blurs and settles lower as it
+   heads out.
    The one leaving the left edge comes back round (out of sight) to wait off the right edge.
    Extra photos carry .is-queued (display none) and wait off screen. Webflow's layout is what the Designer,
    no-script and reduced-motion visitors see. Off on phones (767px and down), where the row is a swipe
@@ -2460,6 +2461,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var SECONDS_PER_PLACE = 18; // how long a photo takes to drift from one place to the next
+  var BLUR = 8;               // px of blur a photo has at the very edge (0 in the middle)
   var phone = matchMedia('(max-width: 767px)');
 
   Array.prototype.forEach.call(document.querySelectorAll('[vci-carousel="true" i]'), function (list) {
@@ -2470,7 +2472,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     function clear() {
       list.style.position = list.style.height = '';
       items.forEach(function (it) {
-        ['position', 'left', 'top', 'margin', 'width', 'height', 'transform', 'display', 'zIndex', 'willChange']
+        ['position', 'left', 'top', 'margin', 'width', 'height', 'transform', 'display', 'zIndex', 'willChange', 'filter']
           .forEach(function (k) { it.style[k] = ''; });
         it.firstElementChild.style.height = '';
       });
@@ -2496,15 +2498,20 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       return true;
     }
 
-    // Size and height: one raised-cosine swell across the row, 1 at the middle place and 0 at the outer
-    // places and beyond, flat at both ends, so a photo grows and settles without corners. Widths, heights
-    // and how far the bottom drops are blended between the middle place and the outer place.
+    // Size and height: one raised-cosine swell across the whole trip, 1 at the middle place and 0 at the
+    // places waiting off each edge, so a photo starts growing the moment it comes into view and is still
+    // shrinking as it leaves. Calibrated so the outer visible places keep Webflow's outer size (photos
+    // off screen are a little smaller still). Widths, heights and how far the bottom drops all follow it.
+    function swell(q) {
+      var mid = (V + 1) / 2, e = Math.max(-1, Math.min(1, (q - mid) / mid));
+      return 0.5 * (1 + Math.cos(Math.PI * e));
+    }
     function size(q) {
-      var mid = (V + 1) / 2, span = mid - 1 || 1, big = pts[Math.round(mid)], small = pts[1];
-      var e = Math.max(-1, Math.min(1, (q - mid) / span)), f = 0.5 * (1 + Math.cos(Math.PI * e));
-      var w = small.w + (big.w - small.w) * f, h = small.h + (big.h - small.h) * f;
-      var bottom = (small.y + small.h) + ((big.y + big.h) - (small.y + small.h)) * f;
-      return { w: w, h: h, y: bottom - h, z: Math.round(1 + 2 * f) };
+      var mid = (V + 1) / 2, big = pts[Math.round(mid)], small = pts[1];
+      var f1 = swell(1), f = swell(q);
+      function lerp(lo, hi) { var min = (lo - f1 * hi) / (1 - f1); return min + (hi - min) * f; }
+      var w = lerp(small.w, big.w), h = lerp(small.h, big.h), bottom = lerp(small.y + small.h, big.y + big.h);
+      return { w: w, h: h, y: bottom - h, z: Math.round(1 + 2 * f), f: f };
     }
 
     // Positions: the photo nearest the middle is the anchor; it moves at a steady pace and every other
@@ -2535,6 +2542,8 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
         it.style.height = s.h.toFixed(1) + 'px';
         it.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px,0)';
         it.style.zIndex = i in pos ? s.z : 0;
+        var blur = BLUR * (1 - s.f) * (1 - s.f); // soft focus toward the edges, sharp in the middle
+        it.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px)' : '';
       });
     }
 
