@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.97. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.98. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"] inside the sticky nav: --announcement-height = its height (the nav's negative sticky top), removed with 0 when empty. */
 (function () {
@@ -2449,20 +2449,22 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 /* ---- src/strip-carousel.js ---- */
 /* Strip drift: [vci-carousel="true"] on a row of photos (image_strip's image-strip_list). The photos drift
    slowly and continuously to the left along the arch Webflow lays out: each photo's position, size and
-   height are worked out from where it is along the row, on a smooth curve through the places Webflow put
-   the visible items, so a photo grows and rises as it nears the middle and settles lower as it heads out.
+   height are worked out from where it is along the row: size and height follow one smooth swell that
+   peaks at the middle place (sizes and gap measured from Webflow's layout), and positions are chained
+   from the photo nearest the middle so neighbours keep Webflow's exact gap. A photo grows and rises as it nears the middle and settles lower
+   as it heads out.
    The one leaving the left edge comes back round (out of sight) to wait off the right edge.
    Extra photos carry .is-queued (display none) and wait off screen. Webflow's layout is what the Designer,
    no-script and reduced-motion visitors see. Off on phones (767px and down), where the row is a swipe
    carousel holding every photo. Eases to a stop while the row is off screen or the tab is hidden. */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SECONDS_PER_PLACE = 9; // how long a photo takes to drift from one place to the next
+  var SECONDS_PER_PLACE = 18; // how long a photo takes to drift from one place to the next
   var phone = matchMedia('(max-width: 767px)');
 
   Array.prototype.forEach.call(document.querySelectorAll('[vci-carousel="true" i]'), function (list) {
     var items = Array.prototype.slice.call(list.children).filter(function (el) { return el.firstElementChild; });
-    var n = items.length, pts = [], V = 0, on = false, seen = true;
+    var n = items.length, pts = [], V = 0, gap = 0, on = false, seen = true;
     var t = 0, speed = 0, last = 0, raf = 0;
 
     function clear() {
@@ -2486,34 +2488,53 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       });
       V = s.length;
       if (V < 2 || n < V + 2) return false;
-      var gap = s[1].x - (s[0].x + s[0].w), a = s[0], b = s[V - 1];
+      gap = s[1].x - (s[0].x + s[0].w);
+      var a = s[0], b = s[V - 1];
       pts = [{ x: a.x - a.w - gap, y: a.y, w: a.w, h: a.h, z: 0 }].concat(s, [{ x: b.x + b.w + gap, y: b.y, w: b.w, h: b.h, z: 0 }]);
       list.style.position = 'relative';
       list.style.height = box.height + 'px';
       return true;
     }
 
-    // Catmull-Rom through the places, so speed and size change smoothly instead of kinking at each place.
-    function cr(p0, p1, p2, p3, u) {
-      return 0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
-    }
-    function pt(k) { return pts[Math.max(0, Math.min(pts.length - 1, k))]; }
-    // q runs from 0 (off the left) to V+1 (off the right).
-    function at(q) {
-      var k = Math.floor(q), u = q - k, a = pt(k - 1), b = pt(k), c = pt(k + 1), d = pt(k + 2), o = {};
-      ['x', 'y', 'w', 'h'].forEach(function (key) { o[key] = cr(a[key], b[key], c[key], d[key], u); });
-      o.z = (u < 0.5 ? b : c).z;
-      return o;
+    // Size and height: one raised-cosine swell across the row, 1 at the middle place and 0 at the outer
+    // places and beyond, flat at both ends, so a photo grows and settles without corners. Widths, heights
+    // and how far the bottom drops are blended between the middle place and the outer place.
+    function size(q) {
+      var mid = (V + 1) / 2, span = mid - 1 || 1, big = pts[Math.round(mid)], small = pts[1];
+      var e = Math.max(-1, Math.min(1, (q - mid) / span)), f = 0.5 * (1 + Math.cos(Math.PI * e));
+      var w = small.w + (big.w - small.w) * f, h = small.h + (big.h - small.h) * f;
+      var bottom = (small.y + small.h) + ((big.y + big.h) - (small.y + small.h)) * f;
+      return { w: w, h: h, y: bottom - h, z: Math.round(1 + 2 * f) };
     }
 
+    // Positions: the photo nearest the middle is the anchor; it moves at a steady pace and every other
+    // photo is chained off it (neighbour's width + Webflow's gap), so gaps stay exact while sizes change.
+    // The pace (one place = half the two neighbouring widths + gap, at half a place either side of the
+    // middle) makes the hand-over to the next anchor seamless, and the swell's symmetry keeps it smooth.
     function draw() {
+      var mid = (V + 1) / 2, big = pts[Math.round(mid)];
+      var qs = items.map(function (it, i) { return ((i + 1 - t) % n + n) % n; }); // 0 off left .. V+1 off right, beyond waits
+      var a = 0, best = 1e9;
+      qs.forEach(function (q, i) { var d = Math.abs(q - mid); if (q <= V + 1 && d < best) { best = d; a = i; } });
+      var pace = size(mid + 0.5).w + gap;
+      var pos = {}, sz = {};
+      sz[a] = size(qs[a]);
+      pos[a] = big.x + big.w / 2 + (qs[a] - mid) * pace;
+      // chain right (higher q), then left
+      for (var j = 1, prev = a; j < n; j++) {
+        var i = (a + j) % n; if (qs[i] > V + 1 || qs[i] < qs[a]) break;
+        sz[i] = size(qs[i]); pos[i] = pos[prev] + (sz[prev].w + sz[i].w) / 2 + gap; prev = i;
+      }
+      for (j = 1, prev = a; j < n; j++) {
+        i = (a - j + n) % n; if (qs[i] > qs[a]) break;
+        sz[i] = size(qs[i]); pos[i] = pos[prev] - (sz[prev].w + sz[i].w) / 2 - gap; prev = i;
+      }
       items.forEach(function (it, i) {
-        // Ring position: 0..V+1 is the trip across (off left .. off right); beyond that it waits off the right.
-        var r = ((i + 1 - t) % n + n) % n, s = at(Math.min(r, V + 1));
+        var s = sz[i] || size(V + 1), x = i in pos ? pos[i] - s.w / 2 : list.offsetWidth + 400; // waiting: out of sight
         it.style.width = s.w.toFixed(1) + 'px';
         it.style.height = s.h.toFixed(1) + 'px';
-        it.style.transform = 'translate3d(' + s.x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px,0)';
-        it.style.zIndex = s.z;
+        it.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px,0)';
+        it.style.zIndex = i in pos ? s.z : 0;
       });
     }
 
