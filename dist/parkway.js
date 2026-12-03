@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.99. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.100. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"] inside the sticky nav: --announcement-height = its height (the nav's negative sticky top), removed with 0 when empty. */
 (function () {
@@ -2461,7 +2461,10 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var SECONDS_PER_PLACE = 18; // how long a photo takes to drift from one place to the next
-  var BLUR = 8;               // px of blur a photo has at the very edge (0 in the middle)
+  var BLUR = 2.5;  // px of blur a photo has once it is off the edge (none across the middle)
+  var FADE = 0.3;  // how much a photo fades by the time it is off the edge
+  var PEAK = 3;    // how sharply the size peaks at the centre (higher = narrower peak)
+  var EDGE = 0.55; // share of the half-trip from the centre that stays sharp and opaque
   var phone = matchMedia('(max-width: 767px)');
 
   Array.prototype.forEach.call(document.querySelectorAll('[vci-carousel="true" i]'), function (list) {
@@ -2472,7 +2475,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     function clear() {
       list.style.position = list.style.height = '';
       items.forEach(function (it) {
-        ['position', 'left', 'top', 'margin', 'width', 'height', 'transform', 'display', 'zIndex', 'willChange', 'filter']
+        ['position', 'left', 'top', 'margin', 'width', 'height', 'transform', 'display', 'zIndex', 'willChange', 'filter', 'opacity']
           .forEach(function (k) { it.style[k] = ''; });
         it.firstElementChild.style.height = '';
       });
@@ -2498,20 +2501,27 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       return true;
     }
 
-    // Size and height: one raised-cosine swell across the whole trip, 1 at the middle place and 0 at the
-    // places waiting off each edge, so a photo starts growing the moment it comes into view and is still
-    // shrinking as it leaves. Calibrated so the outer visible places keep Webflow's outer size (photos
-    // off screen are a little smaller still). Widths, heights and how far the bottom drops all follow it.
+    // Size and height: one smooth swell across the whole trip, 1 at the middle place and 0 at the places
+    // waiting off each edge, so a photo keeps growing from the moment it comes into view. The swell is a
+    // bell (Gaussian) curve rescaled to run 0..1: it rises all the way in from the edge, peaks only as a photo
+    // passes the centre and starts dipping again straight away, with no flat stretch and no corners. PEAK sets
+    // how narrow the top is. Calibrated so the outer visible places keep Webflow's outer size. Widths,
+    // heights and how far the bottom drops all follow it.
     function swell(q) {
-      var mid = (V + 1) / 2, e = Math.max(-1, Math.min(1, (q - mid) / mid));
-      return 0.5 * (1 + Math.cos(Math.PI * e));
+      var mid = (V + 1) / 2, e = Math.max(-1, Math.min(1, (q - mid) / mid)), lo = Math.exp(-PEAK);
+      return (Math.exp(-PEAK * e * e) - lo) / (1 - lo);
+    }
+    // 0 across the middle, easing to 1 only over the outer part of the trip (smoothstep), for the edge fade.
+    function edge(q) {
+      var mid = (V + 1) / 2, d = Math.min(1, Math.abs(q - mid) / mid), k = Math.max(0, Math.min(1, (d - EDGE) / (1 - EDGE)));
+      return k * k * (3 - 2 * k);
     }
     function size(q) {
       var mid = (V + 1) / 2, big = pts[Math.round(mid)], small = pts[1];
       var f1 = swell(1), f = swell(q);
       function lerp(lo, hi) { var min = (lo - f1 * hi) / (1 - f1); return min + (hi - min) * f; }
       var w = lerp(small.w, big.w), h = lerp(small.h, big.h), bottom = lerp(small.y + small.h, big.y + big.h);
-      return { w: w, h: h, y: bottom - h, z: Math.round(1 + 2 * f), f: f };
+      return { w: w, h: h, y: bottom - h, z: Math.round(1 + 2 * f), k: edge(q) };
     }
 
     // Positions: the photo nearest the middle is the anchor; it moves at a steady pace and every other
@@ -2542,8 +2552,9 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
         it.style.height = s.h.toFixed(1) + 'px';
         it.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px,0)';
         it.style.zIndex = i in pos ? s.z : 0;
-        var blur = BLUR * (1 - s.f) * (1 - s.f); // soft focus toward the edges, sharp in the middle
+        var blur = BLUR * s.k; // soft focus and a slight fade only toward the edges
         it.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px)' : '';
+        it.style.opacity = s.k > 0.001 ? (1 - FADE * s.k).toFixed(3) : '';
       });
     }
 
