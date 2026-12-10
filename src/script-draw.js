@@ -1,4 +1,4 @@
-/* Script lettering (.text-style-script) writes itself on when it scrolls into view, from the stroke paths in script-draw-paths.js. */
+/* Writes .text-style-script and [vci-draw] lettering on as it scrolls into view (paths from script-draw-paths.js). */
 (function () {
   var PATHS = window.__scriptDrawPaths || {};
   if (!window.IntersectionObserver || !Element.prototype.animate) return;
@@ -40,7 +40,7 @@
     var x = line.left - box.left, y = mark.getBoundingClientRect().top - box.top;
     host.removeChild(mark);
 
-    // <svg> over the text: the same word, masked by the pen line.
+    // svg copy of the word, masked by the pen path
     var id = 'script-draw-' + (++uid);
     var svg = el('svg', { 'aria-hidden': 'true' });
     svg.style.cssText = 'position:absolute;left:0;top:0;width:' + box.width + 'px;height:' + box.height +
@@ -66,11 +66,8 @@
     if (cs.position === 'static') host.style.position = 'relative';
     host.appendChild(svg);
 
-    // One continuous pen. All strokes sit end to end on a single line (twigs, the little hooks
-    // hanging off a stroke, start where the pen passes them), and one ease runs over the whole
-    // word, so it reads as a single movement rather than separate strokes.
-    // Lengths are measured (getTotalLength), not normalised with pathLength, which Safari can
-    // ignore for dashes.
+    // One pen: strokes end to end under one ease; twigs start where the pen passes them.
+    // Measured lengths, not pathLength: Safari can ignore it for dashes.
     var len = strokes.map(function (s) { return s.getTotalLength() || 0.001; });
     var from = [], span = 0, total = 0;
     data.paths.forEach(function (p, i) {
@@ -79,11 +76,10 @@
       span = Math.max(span, from[i] + len[i]);
     });
     var dur = setting(host, 'duration', 1800), STEPS = 48;
-    var ease = function (t) { return 1 - Math.pow(1 - t, 3); }; // quick start, long soft finish (cubic out)
+    var ease = function (t) { return 1 - Math.pow(1 - t, 3); }; // cubic out
     var anims = strokes.map(function (path, i) {
       var L = len[i];
-      // One dash the length of the stroke, then a longer gap; offset just past the dash so
-      // nothing shows before the pen arrives (a zero-length dash would still draw its round cap).
+      // Offset just past the dash: a zero-length dash would still draw its round cap.
       path.setAttribute('stroke-dasharray', L + ' ' + (L + 1));
       path.setAttribute('stroke-dashoffset', L + 0.01);
       var frames = [];
@@ -101,7 +97,7 @@
   }
 
   function init() {
-    window.__scriptDrawReady = true; // the head part (script-draw-early.js) leaves the rest to us
+    window.__scriptDrawReady = true; // tells script-draw-early.js to leave the rest to us
     var els = document.querySelectorAll('.text-style-script, [vci-draw]:not([vci-draw="false"])');
     if (!els.length) return;
     var io = new IntersectionObserver(function (entries) {
@@ -113,12 +109,12 @@
     }, { threshold: 0.6 });
     Array.prototype.forEach.call(els, function (host) {
       if (host.__draw) return;
-      if (host.__held) host.style.color = ''; // held by the head part: read the real color first
+      if (host.__held) host.style.color = ''; // held by script-draw-early.js: read real color first
       var data = pathsFor(host);
-      if (!data) return; // nothing to write on: it just shows
+      if (!data) return;
       host.__draw = data;
       host.__color = getComputedStyle(host).color;
-      host.style.color = 'transparent'; // hidden until it writes on; layout untouched
+      host.style.color = 'transparent'; // layout untouched
       io.observe(host);
     });
   }

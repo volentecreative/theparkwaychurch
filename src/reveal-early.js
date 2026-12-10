@@ -1,7 +1,4 @@
-/* Head: holds reveal targets invisible from before the first paint, so content already on screen
-   at load can play its entrance (reveal.js, footer) instead of flashing in and then animating.
-   Same selectors and opt-outs as reveal.js: keep the two in sync. If the footer script never runs,
-   everything is shown again on DOMContentLoaded + 2.5s or on load, whichever comes first. */
+/* Head: holds reveal targets at opacity 0 before first paint; keep selectors and opt-outs in sync with reveal.js. Fallback release 2.5s after DOMContentLoaded or on load. */
 (function () {
   if (!window.IntersectionObserver || !Element.prototype.animate || !window.MutationObserver) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;

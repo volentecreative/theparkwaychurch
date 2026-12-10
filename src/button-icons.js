@@ -1,6 +1,4 @@
-/* Button icons: the button component's "Icon" field (a Material Symbols name, e.g. calendar_add_on) lands on its
-   [vci-icon] spans; "Icon on right" shows the right-hand span ([vci-icon-side="right"]), so the left one goes.
-   Loads only the icons this page uses, as one small font, then shows them (.is-loaded). No script: no icon. */
+/* Button icons: sets Material Symbols names on [vci-icon] spans, loads only those icons as one font; [vci-icon-side="right"] replaces the left span. */
 (function () {
   var spans = Array.prototype.slice.call(document.querySelectorAll('[vci-icon]'));
   var names = {};
@@ -11,7 +9,7 @@
     el.textContent = name;
     names[name] = true;
   });
-  var list = Object.keys(names).sort(); // Google requires icon_names in alphabetical order
+  var list = Object.keys(names).sort(); // Google requires alphabetical icon_names
   if (!list.length) return;
   var link = document.createElement('link');
   link.rel = 'stylesheet';

@@ -1,13 +1,5 @@
-/* Head: a Finsweet list opened with a filter in the URL (e.g. the nav's /media?type_equal=["Sermon"]).
-   Finsweet only filters after it has fetched every page of the list, so on its own the page first shows
-   every item, then strips the ones that don't match.
-   - Equals filters (field_equal=[...]): while the page is parsed, items on the first page whose
-     [fs-list-field="field"] value isn't in the list are hidden, so the right items show straight away;
-     Finsweet then fills in the rest. Anything else (search text, ranges): the whole list is held
-     invisible until Finsweet has rendered it filtered.
-   - [vci-list="loading"] (built in Webflow, hidden by default) gets .is-active until Finsweet is done.
-   Done = every page loaded and the next render, or 400ms after loading. Safety: 2.5s after page load.
-   No filter in the URL: nothing happens. */
+/* Head: hides non-matching items of a Finsweet list as they parse when the URL has a filter (field_equal=[...]);
+   other filters hold the list invisible until Finsweet renders. Toggles .is-active on [vci-list="loading"]. */
 (function () {
   if (!window.MutationObserver) return;
   var params = new URLSearchParams(location.search), equals = {}, other = false;
@@ -23,7 +15,7 @@
   if (!fields.length && !other) return;
 
   var list = null, hidden = [], loaders = [], done = false;
-  // true / false, or null while an item's field values haven't been parsed yet.
+  // true / false, or null while field values haven't parsed yet.
   function matches(item) {
     var known = true;
     var ok = fields.every(function (f) {
@@ -41,9 +33,7 @@
     item.__fsChecked = true;
     if (!m) { item.style.display = 'none'; hidden.push(item); }
   }
-  // Items hidden here get their style back only once Finsweet has taken them out of the list (that is
-  // Finsweet applying the filter), so they can never flash; if the filter is later cleared, Finsweet
-  // puts them back clean. When the last one has gone, the list is filtered: done.
+  // Restore display only once Finsweet removes the item, so it never flashes; last one gone = done.
   var watch = null;
   function watchList() {
     if (watch || !list || other) return;
@@ -68,7 +58,7 @@
   var mo = new MutationObserver(function (records) {
     records.forEach(function (r) {
       Array.prototype.forEach.call(r.addedNodes, function (n) {
-        if (n.nodeType === 3) { // a field's text arriving after the field element
+        if (n.nodeType === 3) { // text arriving after its field element
           if (list && !other && n.parentElement && list.contains(n.parentElement)) check(n.parentElement.closest('[fs-list-element="list"] > *'));
           return;
         }
@@ -86,7 +76,7 @@
   });
   mo.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', function () {
-    if (list) { Array.prototype.forEach.call(list.children, check); watchList(); } // anything still undecided
+    if (list) { Array.prototype.forEach.call(list.children, check); watchList(); } // undecided items
   });
 
   window.FinsweetAttributes = window.FinsweetAttributes || [];
@@ -94,8 +84,7 @@
     (lists || []).forEach(function (l) {
       if (!l.addHook) return release();
       var ready = false;
-      // Search-text and other filters: show once rendered after loading. Equals filters with items
-      // hidden here finish in watchList() instead; with none hidden, this ends them too.
+      // Equals filters with hidden items finish in watchList() instead.
       l.addHook('render', function (items) {
         if (ready && (other || !hidden.length)) requestAnimationFrame(release);
         return items;

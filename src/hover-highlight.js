@@ -37,7 +37,7 @@
     });
     list.addEventListener('pointerleave', hide);
 
-    // Chevron follows the dropdown's open state.
+    // chevron follows open state
     var dd = list.closest('.w-dropdown');
     var toggle = dd && dd.querySelector('.w-dropdown-toggle');
     var icon = dd && (dd.querySelector('[vci-highlight="icon"]') || dd.querySelector('.w-icon-dropdown-toggle'));

@@ -1,6 +1,6 @@
 /*! The Parkway Church site code v0.9.100. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
-/* Announcement bar [vci-announcement="bar"] inside the sticky nav: --announcement-height = its height (the nav's negative sticky top), removed with 0 when empty. */
+/* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
   var bar = document.querySelector('[vci-announcement="bar"]');
   var root = document.documentElement.style;
@@ -10,8 +10,7 @@
     root.setProperty('--announcement-height', '0px');
     return;
   }
-  // Only a bar with a real link is a link: it gets .is-linked (hover style lives on that combo in
-  // Webflow). With no link (empty field renders "#"), it loses its href and is plain text.
+  // Real href gets .is-linked (hover style); empty or "#" drops the href.
   var link = item.querySelector('a.announcement_link');
   if (link) {
     var href = (link.getAttribute('href') || '').trim();
@@ -24,9 +23,7 @@
 })();
 
 /* ---- src/button-icons.js ---- */
-/* Button icons: the button component's "Icon" field (a Material Symbols name, e.g. calendar_add_on) lands on its
-   [vci-icon] spans; "Icon on right" shows the right-hand span ([vci-icon-side="right"]), so the left one goes.
-   Loads only the icons this page uses, as one small font, then shows them (.is-loaded). No script: no icon. */
+/* Button icons: sets Material Symbols names on [vci-icon] spans, loads only those icons as one font; [vci-icon-side="right"] replaces the left span. */
 (function () {
   var spans = Array.prototype.slice.call(document.querySelectorAll('[vci-icon]'));
   var names = {};
@@ -37,7 +34,7 @@
     el.textContent = name;
     names[name] = true;
   });
-  var list = Object.keys(names).sort(); // Google requires icon_names in alphabetical order
+  var list = Object.keys(names).sort(); // Google requires alphabetical icon_names
   if (!list.length) return;
   var link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -48,10 +45,10 @@
 })();
 
 /* ---- src/buttons.js ---- */
-/* Button component: draws the arch pill shape and the nav pill, tertiary underline slide. */
+/* .button: arch-pill SVG shape, nav pill outline, tertiary underline slide. */
 (function () {
   var DUR = 700, K = 0.5523, STEP = 12;
-  /* Underline slide: each line takes SDUR ms, the incoming one starts SLAG ms after the outgoing. */
+  // ms; the incoming underline starts SLAG after the outgoing one
   var SDUR = 450, SLAG = 140, SEASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ease = function (t) { t = Math.min(1, t); return 1 - Math.exp(-10.5 * t) * (1 + 10.5 * t); };
@@ -73,10 +70,7 @@
       ' C' + (32 - k) + ' ' + (64 - i) + ' ' + i + ' ' + (32 + k) + ' ' + i + ' 32' +
       ' C' + i + ' ' + (32 - k) + ' ' + (32 - k) + ' ' + i + ' 32 ' + i + ' Z';
   }
-  /* The look is authored in Webflow, not here: .button_type carries the shine as a top-to-bottom
-     background-image gradient and the depth as a box-shadow, so the Designer shows the finished
-     button. Once the SVG takes over (is-ready clears both), these mirror those exact values onto it:
-     a gradient path that follows the arch, and the shadow as drop-shadow filters on the SVG. */
+  // Look is authored in Webflow; once is-ready clears it, mirror the shine gradient and shadow onto the SVG
   function splitTop(s) { // split on commas that are not inside parentheses
     var out = [], depth = 0, cur = '';
     for (var i = 0; i < s.length; i++) {
@@ -128,8 +122,7 @@
     svg.appendChild(p);
     return p;
   }
-  /* Tertiary: animate the two Webflow-built lines. `on` is visible, `off` waits off the left edge
-     (.button_underline overflow hides it). After a slide they swap roles. */
+  // Tertiary: slide the two Webflow lines; `off` waits off the left edge, roles swap after
   function setupUnderline(link, under) {
     var lines = under.querySelectorAll('.button_underline-line');
     if (lines.length < 2) return;
@@ -160,22 +153,19 @@
     var path = link.querySelector('.button_path');
     if (!box || link.__arch) return;
     link.__arch = true;
-    /* Tertiary: its own native underline, no SVG. */
     var under = box.querySelector('.button_underline');
     if (under && getComputedStyle(under).display !== 'none') return setupUnderline(link, under);
     if (!svg || !path) return;
 
-    /* Which variant? Read from the native styling before switching to SVG rendering:
-       transparent = Secondary (outline), else Primary. */
+    // transparent = secondary (outline), else primary; read before switching to SVG
     var cs = getComputedStyle(box);
     var kind = transparent(cs.backgroundColor) ? 'outline' : 'fill';
     var inset = kind === 'outline' ? 1 : 0;
-    /* Read the Webflow-authored shine and shadow now: is-ready clears them from the box. */
+    // read shine/shadow now: is-ready clears them
     var stops = kind === 'fill' ? gradientStops(cs.backgroundImage) : null;
     var shadow = kind === 'fill' ? dropShadows(cs.boxShadow) : '';
     box.classList.add('is-ready'); svg.classList.add('is-ready');
-    /* Filled buttons: a second path with the same outline carries the gradient (a CSS gradient on the
-       box could not follow the arch), and the box-shadow moves to the SVG as drop-shadow filters. */
+    // fill: second path carries the gradient (CSS can't follow the arch); shadow becomes drop-shadow filters
     var shine = null;
     if (kind === 'fill') {
       svg.classList.add('is-fill');
@@ -183,8 +173,7 @@
       if (shadow) svg.style.filter = shadow;
     }
 
-    /* Header pill: when this button sits at the right end of .nav_pill, the pill outline is drawn
-       from the same arch geometry so its edge keeps an even offset from the button on hover. */
+    // header pill outline uses the same arch geometry so its hover offset stays even
     var pill = link.closest('.nav_pill'), pSvg = pill && pill.querySelector('.nav_pill-shape');
     var pPath = pSvg && kind === 'fill' ? pSvg.querySelectorAll('path') : null, PW = 0, PI = 0, follow = false;
     if (pPath && pPath.length) { pill.classList.add('is-ready'); pSvg.classList.add('is-ready'); } else pPath = null;
@@ -228,18 +217,17 @@
 })();
 
 /* ---- src/nav-scroll.js ---- */
-/* Sticky header: scrolling down it leaves with the page (1:1), then .is-hidden holds it out; it slides back in scrolling up, at the top, on focus, or (desktop) when the pointer rests where it sits. Closes open dropdowns as it hides. */
+/* Sticky .nav_component: leaves with the page on scroll down, .is-hidden holds it out; returns on scroll up, top, focus, or pointer rest (desktop). */
 (function () {
   var nav = document.querySelector('.nav_component');
   if (!nav) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) nav.style.transition = 'none';
   var last = 0, travel = 0, user = false;
-  // Scrolls before the visitor does anything (restored position, back/forward, #hash) never hide it.
+  // Ignore scrolls before real user input (restored position, back/forward, #hash).
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
     addEventListener(t, function () { user = true; }, { once: true, passive: true });
   });
-  // Scrolling down, the header leaves 1:1 with the page (out = px moved up so far, set inline with
-  // no transition); once fully out, .is-hidden takes over at the same spot. Coming back slides in.
+  // Scrolling down, out = px moved up so far (inline, no transition); once fully out, .is-hidden takes over.
   var out = 0;
   function push(px) {
     out = Math.min(Math.max(px, 0), nav.offsetHeight);
@@ -257,7 +245,7 @@
     if (on) { out = nav.offsetHeight; nav.style.transform = ''; }
     nav.classList.toggle('is-hidden', on);
     if (on && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      nav.offsetWidth; // apply the class with the glide still off, then turn it back on for the way in
+      nav.offsetWidth; // flush so the class applies with the glide off
       nav.style.transition = '';
     }
     if (on) Array.prototype.forEach.call(nav.querySelectorAll('.w-dropdown-list.w--open'), function (l) {
@@ -272,7 +260,7 @@
     if (!user || Math.abs(d) > innerHeight) { travel = 0; return; }
     travel = d * travel > 0 ? travel + d : d;
     if (d > 0) {
-      // Above the point where it sticks (e.g. while the announcement bar scrolls off), the page already carries it.
+      // Above the stick point the page already carries it (e.g. announcement bar scrolling off).
       var stick = nav.parentElement.getBoundingClientRect().top + y - (parseFloat(getComputedStyle(nav).top) || 0);
       var past = y - Math.max(y - d, stick);
       if (past > 0 && !nav.classList.contains('is-hidden')) push(out + past);
@@ -281,11 +269,8 @@
   }, { passive: true });
   nav.addEventListener('focusin', function () { hide(false); });
 
-  // Desktop: a hover dropdown left open when the pointer is no longer on it. Scrolling moves the
-  // header out from under a still pointer (and trackpad momentum can end without a pointer event),
-  // so Webflow never sees the leave and the panel stays up. After any scroll or pointer move,
-  // close open dropdowns that are neither under the pointer nor holding keyboard focus. The check
-  // waits a moment, so crossing the gap between a tab and its panel never counts as leaving.
+  // Desktop: scrolling moves the header from under a still pointer, so Webflow never sees the leave.
+  // Close open dropdowns not hovered or focused; the wait avoids closing while crossing the tab/panel gap.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     var STRAY_WAIT = 350, strayQueued = false;
     var closeStray = function () {
@@ -308,15 +293,14 @@
     }, { passive: true });
   }
 
-  // Desktop: resting the pointer where the hidden header sits brings it back; it stays until the next scroll down.
-  // Only a deliberate pause counts: not mid-scroll, no button held, not over something clickable, nothing modal open,
-  // and passing through on the way to the browser's tabs or address bar is too quick to trigger it.
+  // Desktop: a deliberate pointer rest where the hidden header sits brings it back.
+  // Not mid-scroll, no button held, not over clickables, no modal; too-quick passes (to browser chrome) ignored.
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   var DWELL = 200, QUIET = 350, MARGIN = 16, scrolled = 0, timer = 0, px = 0, py = 0;
   var CLICKABLE = 'a, button, input, select, textarea, label, summary, iframe, video, [role="button"], [tabindex]:not([tabindex="-1"])';
   addEventListener('scroll', function () { scrolled = performance.now(); cancel(); }, { passive: true });
   function cancel() { clearTimeout(timer); timer = 0; }
-  function zone() { // where the header sits when shown, plus a margin, whatever its hide transform is doing now
+  function zone() { // header position when shown, plus margin
     var t = getComputedStyle(nav).transform, shift = t && t !== 'none' ? new DOMMatrix(t).m42 : 0;
     return nav.getBoundingClientRect().bottom - shift + MARGIN;
   }
@@ -352,20 +336,20 @@
 })();
 
 /* ---- src/nav-dropdown.js ---- */
-/* Nav dropdowns drawn as part of the pill (one shape), sliding between tabs with a gliding link highlight and a safe triangle.
-   Only adds to the stock Webflow dropdown; .is-connected / .is-open / .is-instant / .is-glide carry the styles. */
+/* Nav dropdowns drawn as part of the pill, sliding between tabs with a gliding highlight and safe triangle.
+   Classes .is-connected / .is-open / .is-instant / .is-glide carry the styles. */
 (function () {
   'use strict';
 
-  var SLIDE = 0.22; // seconds for the panel to settle on a new dropdown
-  var OPEN_IN = 280; // ms, links easing in on a fresh open
-  var DRIFT_MS = 220; // ms, new links finishing their drift after a switch
+  var SLIDE = 0.22; // seconds
+  var OPEN_IN = 280; // ms
+  var DRIFT_MS = 220; // ms
   var EASE = 'cubic-bezier(.2,.7,.2,1)';
-  var SAFE_REST = 120; // ms resting on a tab inside the safe triangle before it switches anyway
-  var SAFE_SLOPE = 0.35; // how steeply down (dy/dx) the pointer must be moving to count as aiming at the panel
-  var SAFE_PAD = 12; // px the safe triangle's base overhangs the panel on each side
+  var SAFE_REST = 120; // ms
+  var SAFE_SLOPE = 0.35; // min dy/dx to count as aiming at the panel
+  var SAFE_PAD = 12; // px
 
-  // The pill's SVG is sized and drawn by buttons.js, which may not have run yet.
+  // buttons.js draws the SVG and may not have run yet
   function shapeOf(pill) {
     var svg = pill.querySelector('.nav_pill-shape');
     return svg && svg.viewBox && svg.querySelector('.nav_pill-fill') ? svg : null;
@@ -374,20 +358,16 @@
   function init(pill) {
     var svg = shapeOf(pill);
     var lists = Array.prototype.slice.call(pill.querySelectorAll('.nav_dropdown-list'));
-    // Anything missing: leave the stock dropdowns alone.
     if (!svg || !lists.length) return;
-    // Mouse-driven extras (gliding highlight, safe triangle) need pointer events.
     var hasPointer = !!window.PointerEvent;
 
-    var TRAVEL = 16; // px the links drift when switching
-    var CROSSFADE = 110; // ms old and new links crossfade
+    var TRAVEL = 16; // px
+    var CROSSFADE = 110; // ms
 
     var icons = lists.map(function (l) {
       return l.parentElement.querySelector('.nav_dropdown-icon');
     });
-    // Each list's own top padding from the style panel, before the bridge (see measure) is added
-    // to it. Read fresh every time, so a padding set on the is-connected combo takes effect (the
-    // floating no-JS card keeps the base class padding).
+    // Style-panel top padding, read fresh each time, before the bridge (see measure) is added.
     function ownPad(l) {
       var inline = l.style.paddingTop;
       l.style.paddingTop = '';
@@ -405,9 +385,9 @@
     var tgt = { x0: 0, x1: 0, h: 0 };
     var raf = 0;
     var last = 0;
-    var active = null; // list the panel belongs to
+    var active = null; // list owning the panel
     var prev = null; // list being left during a switch
-    var switching = false; // true while the panel is still travelling to a new tab
+    var switching = false; // panel still travelling
     var sig = '';
     var radius = 20;
     var running = []; // link animations in flight
@@ -416,40 +396,30 @@
     var hovered = null; // list whose dropdown the pointer is on
     var pending = null; // list waiting to take over (safe triangle)
     var pendingTimer = 0;
-    var booting = true; // first pass: adopt whatever is already open without animating
+    var booting = true; // first pass: adopt open state, no animation
     var pt = null; // pointer now
     var anchor = null; // pointer a few px ago
-    var apex = null; // pointer a few px before that: the safe triangle's tip
+    var apex = null; // older still: safe triangle tip
 
     function isOpen(l) {
       return l.classList.contains('w--open');
     }
 
-    // Only write a class when it changes. classList writes notify the observer
-    // even when nothing changed, which would loop forever.
+    // Write only on change: no-op classList writes still fire the observer (infinite loop).
     function setClass(el, name, on) {
       if (el && el.classList.contains(name) !== on) el.classList.toggle(name, on);
     }
 
-    // The dropdown only connects where the list is a floating panel under the
-    // pill. In the collapsed (tablet/mobile) menu it is in-flow: stay stock.
+    // Collapsed (tablet/mobile) menu is in-flow: stay stock.
     function enabled() {
       return getComputedStyle(lists[0]).position === 'absolute';
     }
 
     // ---- fluid hover -------------------------------------------------------
-    // One highlight per dropdown, shared by its tab and its links: it sits on the tab while the
-    // pointer is there, glides down into the links and back up, and fades out when the pointer
-    // leaves that dropdown. Each dropdown has its own, so moving to another tab fades that tab's
-    // highlight in rather than dragging one across. All of its look is the .nav_dropdown-highlight
-    // element and classes in Webflow; this only sizes, places and toggles it:
-    //   .nav_dropdown-highlight.is-active   shown
-    //   .nav_dropdown-highlight.is-instant  jump without gliding (a fresh entry fades in where it is)
-    //   .nav_dropdown-link.is-glide         link's own hover background off while the highlight runs
-    // The element is authored inside its list, but the list stacks above the tab and would wash
-    // over the tab's label, so on desktop the script moves it into .nav_links, behind the tabs
-    // and the (transparent, connected) links, where .nav_links-highlight already lives.
-    // No highlight element in a list: that list keeps its links' and tab's native :hover.
+    // One highlight per dropdown, shared by its tab and links; look lives in .nav_dropdown-highlight in Webflow.
+    //   .is-active shown; .is-instant jumps without gliding; .nav_dropdown-link.is-glide drops link's own hover bg
+    // Moved into .nav_links (behind tabs) on desktop, else the list would cover the tab label.
+    // No highlight element: native :hover stays.
     function fluidHover(list) {
       var hl = list.querySelector('.nav_dropdown-highlight');
       var bar = pill.querySelector('.nav_links');
@@ -467,8 +437,7 @@
         return Array.prototype.slice.call(list.querySelectorAll('.nav_dropdown-link'));
       }
 
-      // Box of the target in .nav_links' own coordinates. The tab is sized like a link's hover:
-      // its label plus the links' padding, read live so the two always match.
+      // Target box in .nav_links coordinates; tab = label + links' padding.
       function box(target) {
         var b = bar.getBoundingClientRect();
         if (target !== tab) {
@@ -505,13 +474,13 @@
           setClass(hl, 'is-active', false);
           return;
         }
-        // A fresh entry fades in where it lands; after that it travels, tab and links alike.
+        // fresh entry fades in; after that it travels
         setClass(hl, 'is-instant', fresh || reduce.matches);
         place(target);
         setClass(hl, 'is-active', true);
       }
 
-      // Leaving waits a beat, so crossing a gap inside the dropdown never blinks.
+      // delay so crossing a gap doesn't blink
       function hide() {
         clearTimeout(leaveTimer);
         leaveTimer = setTimeout(function () {
@@ -519,7 +488,7 @@
         }, 60);
       }
 
-      // Nearest link down the list, so the padding and gaps never go dark.
+      // nearest link, so gaps stay lit
       function nearest(y) {
         var best = null;
         var bestDist = Infinity;
@@ -539,7 +508,7 @@
       });
       list.addEventListener('pointermove', function (e) {
         if (!engaged || e.pointerType !== 'mouse' || list !== active) return;
-        // The bridge strip above the panel still belongs to the tab.
+        // bridge strip belongs to the tab
         show(e.clientY < pill.getBoundingClientRect().bottom ? tab : nearest(e.clientY));
       });
       dd.addEventListener('pointerleave', function () {
@@ -562,12 +531,11 @@
           clearTimeout(leaveTimer);
           show(null);
         },
-        // Re-measure where it stands (resize, fonts, the panel settling) without re-fading.
+        // re-measure without re-fading
         refresh: function () {
           if (lit) place(lit);
         },
-        // Engaged: the highlight replaces the links' own hover background.
-        // Disengaged (mobile menu): the links' native :hover is back in charge.
+        // Engaged replaces links' hover bg; mobile menu uses native :hover.
         engage: function (on) {
           if (on === engaged) return;
           engaged = on;
@@ -580,21 +548,16 @@
     }
 
     // ---- tab highlight -----------------------------------------------------
-    // A gliding highlight behind the top-level tabs. All of its look (tint, radius, position,
-    // stacking, fade and glide timing) is the .nav_links-highlight element and classes in
-    // Webflow; this only sizes and places it, which the style panel can't do, and toggles:
-    //   .is-active   shown
-    //   .is-instant  jump without gliding (a fresh appearance fades in where it is)
-    // It is sized like a link's hover: the tab's label plus the dropdown links' padding, read
-    // live so the two always match. The tab's own hitbox is untouched. It belongs to the tab,
-    // not its panel: it fades once the pointer goes down into the links, and glides between tabs.
-    // No .nav_links-highlight in Webflow: nothing happens and the tabs keep their own hover.
+    // Gliding highlight behind top-level tabs; look lives in .nav_links-highlight in Webflow.
+    //   .is-active shown; .is-instant jumps without gliding
+    // Sized as label + dropdown links' padding. Fades when the pointer enters the links.
+    // No element: tabs keep native hover.
     function tabHover() {
       var bar = pill.querySelector('.nav_links');
       var hl = bar && bar.querySelector('.nav_links-highlight');
       if (!hl || !hasPointer) return { update: function () {} };
       var lit = null;
-      var over = null; // tab the pointer or focus is on
+      var over = null; // tab under pointer/focus
       var leaveTimer = 0;
       var tabs = Array.prototype.slice.call(bar.querySelectorAll('.nav_link'));
       if (!tabs.length) return { update: function () {} };
@@ -606,7 +569,7 @@
         var px = function (v) {
           return parseFloat(v) || 0;
         };
-        // The label's box: the tab's content without its own (wider) padding.
+        // label box, without the tab's wider padding
         range.selectNodeContents(tab);
         var c = range.getBoundingClientRect();
         var b = bar.getBoundingClientRect();
@@ -614,7 +577,7 @@
         var pr = lc ? px(lc.paddingRight) : 12;
         var pb = lc ? px(lc.paddingBottom) : 10;
         var pl = lc ? px(lc.paddingLeft) : 12;
-        // glide: true slides from the last tab, false jumps, null (re-measure) leaves it as it is.
+        // glide: true slides, false jumps, null re-measures
         if (glide !== null) setClass(hl, 'is-instant', !glide || reduce.matches);
         hl.style.width = c.width + pl + pr + 'px';
         hl.style.height = c.height + pt + pb + 'px';
@@ -623,7 +586,7 @@
       function update() {
         var tab = enabled() ? over : null;
         if (tab === lit) {
-          if (tab) place(tab, null); // re-measure in place (resize, fonts, a dropdown opening)
+          if (tab) place(tab, null); // re-measure in place
           return;
         }
         var fresh = !lit;
@@ -640,7 +603,7 @@
         over = tab;
         update();
       }
-      // Leaving waits a beat, so moving straight onto the next tab glides instead of re-fading.
+      // delay so moving to the next tab glides, not re-fades
       function leave(tab) {
         if (over !== tab) return;
         clearTimeout(leaveTimer);
@@ -670,7 +633,7 @@
     function animate(list, frames, timing) {
       if (reduce.matches || !list.animate) return;
       Array.prototype.forEach.call(list.children, function (el) {
-        if (el.classList.contains('nav_dropdown-highlight')) return; // its own fade is in Webflow
+        if (el.classList.contains('nav_dropdown-highlight')) return; // fade is in Webflow
         running.push(el.animate(frames, timing));
       });
     }
@@ -699,14 +662,12 @@
       switching = !!dir;
 
       if (booting) {
-        // Already open when the script arrived (slow connection): take it over as it stands.
+        // already open on load: take over as is
       } else if (next && !dir) {
-        // Fresh open: nothing to hand over from, so the links just ease in.
+        // fresh open: links ease in
         animate(next, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: OPEN_IN, easing: EASE, fill: 'backwards' });
       } else if (dir) {
-        // Switch: old and new crossfade at the same time, so the content never
-        // drops out, and both drift the same way, so they travel together
-        // rather than across each other. The panel slides underneath.
+        // Switch: old/new crossfade and drift the same way; panel slides underneath.
         var t = TRAVEL * dir;
         animate(prev, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + -t + 'px)' }], { duration: CROSSFADE, easing: 'linear', fill: 'forwards' });
         animate(next, [{ opacity: 0 }, { opacity: 1 }], { duration: CROSSFADE, easing: 'linear', fill: 'backwards' });
@@ -720,14 +681,12 @@
       lists.forEach(function (l, i) {
         setClass(l, 'is-connected', on);
         setClass(l, 'is-leaving', on && isOpen(l) && l !== active);
-        // Webflow marks an open dropdown with w--open, which the style panel can't target. In the
-        // collapsed menu mirror it as is-open (list and chevron) so the open state is styled
-        // natively; on the connected desktop panel the chevron follows the active tab.
+        // Mirror w--open (not styleable) as is-open in the collapsed menu; on desktop the chevron follows the active tab.
         setClass(l, 'is-open', !on && isOpen(l));
         setClass(icons[i], 'is-open', on ? l === active : isOpen(l));
         l.style.pointerEvents = on && l !== active ? 'none' : '';
         hovers[i].engage(on);
-        // A tab can light up before its list takes the panel (safe triangle); keep that.
+        // tab may light before its list takes the panel (safe triangle)
         if (l !== active && hovered !== l) hovers[i].clear();
         else hovers[i].refresh();
       });
@@ -736,9 +695,7 @@
     }
 
     // ---- safe triangle ------------------------------------
-    // The pointer is "aiming at the panel" when it sits inside the triangle
-    // from where it was a moment ago to the two top corners of the open panel.
-    // While that holds, brushing a neighbouring tab does not switch.
+    // Pointer inside the triangle from its earlier position to the panel's top corners = aiming; don't switch tabs.
     function side(p, a, b) {
       return (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
     }
@@ -748,8 +705,7 @@
       var l = { x: p.left + tgt.x0 - SAFE_PAD, y: p.bottom };
       var r = { x: p.left + tgt.x1 + SAFE_PAD, y: p.bottom };
       if (pt.y >= p.bottom) return false;
-      // Must be clearly heading down. Without this, a pointer low in the pill
-      // makes a nearly flat triangle and sideways moves between tabs get held.
+      // Must head clearly down, else a low pointer makes a flat triangle and holds sideways moves.
       if (pt.y - apex.y < SAFE_SLOPE * Math.abs(pt.x - apex.x) || pt.y - apex.y < 1) return false;
       var d1 = side(pt, apex, l);
       var d2 = side(pt, l, r);
@@ -765,12 +721,12 @@
       apply();
     }
 
-    // A tab other than the active one wants the panel. True if it is being held back for now.
+    // Another tab wants the panel; true if held back
     function hold(l) {
       if (!aiming()) return false;
       pending = l;
       clearTimeout(pendingTimer);
-      // Still on that tab when the wait is up: it gets the panel after all.
+      // still there after the wait: switch
       pendingTimer = setTimeout(function () {
         if (pending === l && hovered === l) takeOver(l);
         else if (pending === l) pending = null;
@@ -789,7 +745,7 @@
         anchor = p;
       }
       pt = p;
-      // Held by the triangle, still on that tab, and no longer heading for the panel: switch.
+      // held, still on tab, no longer heading to panel: switch
       if (pending && hovered === pending && !aiming()) takeOver(pending);
     });
 
@@ -798,9 +754,9 @@
       var open = lists.map(function (l) {
         return on && isOpen(l);
       });
-      // Raw open states, so taps in the collapsed menu still reach apply() for the is-open mirror.
+      // raw states so collapsed-menu taps reach apply()
       var nextSig = on + ':' + lists.map(isOpen).join();
-      if (nextSig === sig) return; // our own class writes land here and stop
+      if (nextSig === sig) return; // stops our own class writes
       var was = sig ? sig.split(':')[1].split(',') : [];
       sig = nextSig;
 
@@ -829,11 +785,7 @@
       }
       var p = pill.getBoundingClientRect();
       lists.forEach(function (l, i) {
-        // Bridge: the list starts flush under its tab, and its (transparent)
-        // top padding covers the strip of pill between tab and panel. The
-        // pointer therefore never leaves the dropdown on the way down, so
-        // Webflow's hover-out timer (which re-entering does not cancel) never
-        // starts. Top corners are squared so they are not dead spots either.
+        // Bridge: top padding covers the gap so the pointer never leaves (Webflow's hover-out timer isn't cancelled by re-entry).
         var dd = l.parentElement.getBoundingClientRect();
         l.style.top = dd.height + 'px';
         l.style.paddingTop = ownPad(l) + Math.max(0, p.bottom - dd.bottom) + 'px';
@@ -844,7 +796,7 @@
         radius = parseFloat(getComputedStyle(active).borderBottomLeftRadius) || radius;
         tgt.x0 = r.left - p.left;
         tgt.x1 = r.right - p.left;
-        tgt.h = r.bottom - p.bottom; // the panel is drawn from the pill's bottom edge
+        tgt.h = r.bottom - p.bottom; // panel starts at pill's bottom edge
         if (cur.h < 0.5) {
           cur.x0 = tgt.x0;
           cur.x1 = tgt.x1;
@@ -858,18 +810,17 @@
       }
     }
 
-    // Show, hide and clip every list for this frame. Open lists are clipped to
-    // the panel as it is right now, so links never show outside it mid-slide.
+    // Show/hide/clip lists per frame; clipped to the panel so links stay inside mid-slide.
     function layout(moving) {
       var p = pill.getBoundingClientRect();
       var sL = p.left + cur.x0;
       var sR = p.left + cur.x1;
       var sB = p.bottom + cur.h;
-      // Corners keep their full width and only flatten once the panel is shorter than two radii.
+      // corners keep width, flatten below two radii
       var rx = radius.toFixed(1);
       var ry = Math.min(radius, cur.h / 2).toFixed(1);
       if (!moving) switching = false;
-      // Read every rect first, then write, so a frame costs one layout at most.
+      // read all rects, then write: one layout per frame
       var jobs = lists.map(function (l) {
         var leaving = l === prev && switching;
         if (!isOpen(l) && !leaving) return 'release';
@@ -882,15 +833,15 @@
         if (job === 'release') {
           release(l);
         } else if (job === 'settle') {
-          // Settled: unclipped, so focus rings are not cut.
+          // settled: unclipped for focus rings
           setClip(l, '');
           l.style.visibility = '';
         } else if (job === 'hide') {
-          // Held open by Webflow's hover delay but not part of this transition.
+          // held open by Webflow's hover delay, not in this transition
           l.style.visibility = 'hidden';
           if (l === prev) l.style.display = '';
         } else {
-          // Keep the list being left on screen for the crossfade even if Webflow closes it mid-way.
+          // keep outgoing list visible for the crossfade
           if (job.leaving && l.style.display !== 'block') l.style.display = 'block';
           l.style.visibility = '';
           var r = job.rect;
@@ -903,20 +854,18 @@
     }
 
     function draw(moving) {
-      if (!svg.isConnected) svg = shapeOf(pill) || svg; // the pill SVG was replaced
+      if (!svg.isConnected) svg = shapeOf(pill) || svg; // SVG replaced
       if (path.parentNode !== svg) svg.appendChild(path);
       layout(moving);
       if (cur.h < 0.5) {
         path.setAttribute('d', '');
         return;
       }
-      // The pill SVG scales its viewBox to the pill, so convert px to viewBox units.
+      // px to viewBox units
       var vb = svg.viewBox.baseVal;
       var k = vb.height / svg.getBoundingClientRect().height;
       var y0 = vb.height - 0.6;
-      // While the panel is taller than two radii the corners are round. Shorter than that, they keep
-      // their full width (rx) and only lose height (ry), so the concave shoulders where the panel
-      // meets the pill stay soft and flatten into the pill instead of shrinking to a square notch.
+      // Shorter than two radii, corners keep width (rx) and lose height (ry), avoiding a square notch.
       var rx = radius * k;
       var ry = Math.min(radius, cur.h / 2) * k;
       var x0 = cur.x0 * k;
@@ -967,12 +916,12 @@
       dd.addEventListener('pointerenter', function () {
         hovered = l;
         if (l === active) {
-          // Reached the panel, or came back to its tab: drop any held switch.
+          // reached panel or back on tab: drop held switch
           pending = null;
           clearTimeout(pendingTimer);
           return;
         }
-        // Back on a tab whose list never closed (A, B, back to A inside the hover delay).
+        // list never closed (A, B, A within hover delay)
         if (!enabled() || !isOpen(l)) return;
         if (active && isOpen(active) && hold(l)) return;
         commit(l);
@@ -999,18 +948,18 @@
     try {
       init(pill);
     } catch (e) {
-      // Never let this take the nav down; the stock dropdown still works.
+      // don't break the nav; stock dropdown still works
       if (window.console) console.warn('[nav-dropdown] disabled:', e);
     }
   }
 
   function start() {
     var pill = document.querySelector('.nav_pill');
-    // No pill, an engine too old to bother with, or this file included twice: stay stock.
+    // no pill, old engine, or double include: stay stock
     if (!pill || !window.MutationObserver || !window.requestAnimationFrame || !pill.classList || pill.__dropdown) return;
     pill.__dropdown = true;
     if (shapeOf(pill)) return safeInit(pill);
-    // The pill has not been drawn yet: connect as soon as it is.
+    // pill not drawn yet: connect once it is
     var wait = new MutationObserver(function () {
       if (!shapeOf(pill)) return;
       wait.disconnect();
@@ -1057,7 +1006,7 @@
       hl.classList.add('is-active');
     }
     function enter(t) { clearTimeout(leaveTimer); over = t; update(); }
-    // Leaving waits a beat, so moving straight onto the next question glides instead of re-fading.
+    // wait a beat so moving to the next row glides instead of re-fading
     function leave(t) {
       if (over !== t) return;
       clearTimeout(leaveTimer);
@@ -1074,12 +1023,8 @@
       });
       t.addEventListener('focusout', function () { leave(t); });
     });
-    // An answer opening or closing changes the lit row's height (and moves the rows below). While
-    // it does, the highlight tracks the row frame by frame with its own glide switched off
-    // (is-instant), so it moves with the accordion's own speed and curve instead of chasing it on
-    // a different one. Once the row has held still for a few frames, gliding comes back.
-    // If the pointer moves to another question meanwhile, the highlight glides there instead of
-    // snapping, and keeps gliding after it while the rows are still shifting.
+    // While an answer opens/closes, track the row per frame with the glide off (is-instant) to match the accordion's own curve.
+    // Glide returns once the row holds still for a few frames.
     var raf = 0;
     function glideBack() { if (!(reduce && reduce.matches)) hl.classList.remove('is-instant'); }
     function follow() {
@@ -1104,14 +1049,7 @@
 })();
 
 /* ---- src/form-validate.js ---- */
-/* Light form validation on top of the browser's own (the Send button submits through requestSubmit,
-   so these messages show in the native bubble):
-   - email: needs name@domain.tld (the browser alone accepts "a@b").
-   - tel: typing is limited to digits and phone punctuation; needs 10-15 digits; a plain 10-digit
-     number is tidied to (555) 123-4567 on blur.
-   - required fields can't be only spaces.
-   The field's .input_field gets .is-invalid (styled in Webflow) once it has been left or a submit
-   was tried, and loses it as soon as the value is fine. */
+/* Form validation: email/tel checks and trimmed-required on form inputs; marks .input_field with .is-invalid. */
 (function () {
   var EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i;
 
@@ -1125,8 +1063,7 @@
     }
     if (input.required && !v && input.value) msg = 'Please fill out this field.';
     input.setCustomValidity(msg);
-    // validity.valid, not checkValidity(): that fires an 'invalid' event, which would mark empty
-    // required fields red on page load.
+    // not checkValidity(): its 'invalid' event would mark empty required fields red on load
     return input.validity.valid;
   }
   function mark(input, on) {
@@ -1183,7 +1120,7 @@
     link.addEventListener('click', submit);
     link.addEventListener('keydown', function (e) { if (e.key === ' ') submit(e); });
 
-    // Mirror Webflow's "Sending…" text onto the component's label.
+    // mirror Webflow's "Sending…" text
     var label = null, original = '';
     (function find(el) {
       for (var i = 0; i < el.children.length && !label; i++) find(el.children[i]);
@@ -1194,7 +1131,7 @@
     form.addEventListener('submit', function () {
       label.textContent = native.getAttribute('data-wait') || original;
     });
-    // Back to the normal label if Webflow shows its error message (on success the form hides).
+    // restore label on Webflow's error message
     var fail = form.parentElement && form.parentElement.querySelector('.w-form-fail');
     if (fail) new MutationObserver(function () {
       if (getComputedStyle(fail).display !== 'none') label.textContent = original;
@@ -1203,15 +1140,8 @@
 })();
 
 /* ---- src/directions-menu.js ---- */
-/* Directions: the footer component holds one Webflow-built narthex drawer, [vci-modal="drawer"][vci-modal-key="directions"]
-   (Google Maps / Apple Maps buttons). Any button whose "Open Modal" prop is "directions" is its trigger
-   ([vci-modal="open"][vci-modal-key="directions"]).
-   Phones (767px and down): narthex modal runs it as a real bottom sheet (scrim, swipe down to dismiss, focus trap,
-   scroll lock); this file stays out of the way.
-   768px and up: the drawer's vci-modal-inline makes narthex leave it alone, and this file shows it as a small menu
-   centred right below the button (above it if there's no room), following it while the page scrolls. .is-open shows
-   it there (style panel); click outside, Esc, or the button again closes it.
-   No script: the button's own Google Maps link still works. */
+/* Directions drawer [vci-modal="drawer"][vci-modal-key="directions"], opened by [vci-modal="open"][vci-modal-key="directions"].
+   768px+: a menu under the button (vci-modal-inline keeps narthex out); phones are narthex's bottom sheet. */
 (function () {
   var host = document.querySelector('[vci-modal="drawer"][vci-modal-key="directions"]');
   if (!host) return;
@@ -1271,7 +1201,7 @@
 })();
 
 /* ---- src/read-time.js ---- */
-/* "X min read" from the word count of the nearest [vci-read-time="source"] into [vci-read-time="value"]; removes [vci-read-time="wrap"] when there is nothing to count. */
+/* [vci-read-time="value"]: "X min read" from the nearest [vci-read-time="source"]; removes [vci-read-time="wrap"] if empty. */
 (function () {
   var WPM = 225;
   function run(root) {
@@ -1298,8 +1228,7 @@
 })();
 
 /* ---- src/card-date.js ---- */
-/* [vci-date="short"]: shortens a card date. Within 12 months of today it's "Nov 18"; further out it keeps the year,
-   "Nov 18, 2024". Reads whatever Webflow printed ("November 18, 2026", "Nov 18, 2026"...); no script: the full date. */
+/* [vci-date="short"]: "Nov 18" within 12 months of today, else "Nov 18, 2024". No script: full date. */
 (function () {
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var now = new Date();
@@ -1353,16 +1282,8 @@
 })();
 
 /* ---- src/audio-player.js ---- */
-/* Audio player [vci-audio="player"], built in Webflow (audio-player_*): a play/pause button
-   [vci-audio="toggle"] with two icons (audio-player_icon, and .is-pause), a waveform row
-   [vci-audio="wave"] holding one bar [vci-audio="bar"], a time readout [vci-audio="time"] and the
-   <audio vci-audio="audio"> itself (no native controls).
-   - The one Webflow bar is copied to fill the row. Heights come from vci-audio-peaks on the player
-     (comma-separated 0–1 values, e.g. real peaks stored in the CMS) when present; otherwise a steady
-     shape generated from the audio URL, so each recording keeps its own look.
-   - Playing: icons and the player get .is-playing; bars up to the playhead get .is-played.
-   - Click or drag the waveform to seek; it is a slider for keyboards (arrows ±5s, Home/End).
-   - Time shows the length until playback starts, then the time remaining. */
+/* Audio player [vci-audio="player"] (toggle, wave, bar, time, audio): bars from vci-audio-peaks (comma-separated 0-1) or seeded from the URL.
+   Click/drag the waveform to seek; keyboard arrows +/-5s, Home/End. */
 (function () {
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
   function fmt(s) {
@@ -1391,13 +1312,12 @@
     var given = (player.getAttribute('vci-audio-peaks') || '').split(',').map(parseFloat).filter(function (v) { return !isNaN(v); });
     if (given.length) peaks = given;
 
-    // Generated once at a fixed resolution, then sampled to however many bars fit, so the shape
-    // stays the same when the row's width changes.
+    // Fixed resolution, sampled per bar count, so the shape survives resizes.
     if (!peaks) {
       var rnd = seeded(audio.getAttribute('src')), v = 0.4;
       peaks = [];
       for (var k = 0; k < 160; k++) {
-        v += (rnd() - 0.5) * 0.5; // a wandering level with speech-like jitter
+        v += (rnd() - 0.5) * 0.5; // wandering level with jitter
         v = Math.min(Math.max(v, 0.15), 0.95);
         peaks.push(rnd() < 0.12 ? 0 : Math.min(1, v * (0.55 + rnd() * 0.6)));
       }
@@ -1466,7 +1386,7 @@
       paint();
     });
 
-    // Speed [vci-audio="speed"]: each press steps through the rates; the button shows the current one.
+    // [vci-audio="speed"]: each press steps through RATES.
     var speed = player.querySelector('[vci-audio="speed"]'), RATES = [1, 1.25, 1.5, 2, 0.75];
     if (speed) speed.addEventListener('click', function () {
       var r = RATES[(RATES.indexOf(audio.playbackRate) + 1) % RATES.length] || 1;
@@ -1474,8 +1394,7 @@
       speed.textContent = r + '×';
       speed.setAttribute('aria-label', 'Playback speed ' + r + '×');
     });
-    // Download [vci-audio="download"]: links to the file. ("download" is a reserved attribute in Webflow.)
-    // Browsers only honour download= for same-origin files; from another host it opens in a new tab.
+    // "download" is reserved in Webflow, so set here; cross-origin files open in a new tab instead.
     var dl = player.querySelector('[vci-audio="download"]');
     if (dl) {
       dl.setAttribute('href', audio.getAttribute('src'));
@@ -1491,7 +1410,7 @@
 })();
 
 /* ---- src/media-item.js ---- */
-/* Media item page [vci-media="component"]: Watch/Listen switch, breadcrumb + "View series" links into the /media filters, numbered series list with the current item marked. Drops whatever has no data. */
+/* Media item page [vci-media="component"]: Watch/Listen switch, /media filter links, numbered series list; removes empty parts. */
 (function () {
   var root = document.querySelector('[vci-media="component"]');
   if (!root) return;
@@ -1499,8 +1418,7 @@
   function empty(el) { return !el || !el.textContent.trim() || el.classList.contains('w-dyn-bind-empty'); }
   function filter(field, value) { return '/media?' + field + '_equal=' + encodeURIComponent(JSON.stringify([value])); }
 
-  // Watch / Listen
-  // [vci-media="listen"] is the audio player (audio-player.js) with the <audio> inside it, or a bare <audio>.
+  // [vci-media="listen"] wraps <audio> (audio-player.js), or is a bare <audio>
   var watch = q('watch'), audio = q('listen'), mode = q('mode');
   var audioEl = audio && (audio.tagName === 'AUDIO' ? audio : audio.querySelector('audio'));
   var video = watch && watch.querySelector('.w-video, iframe');
@@ -1525,14 +1443,13 @@
       else { audioEl.pause(); if (!frame.getAttribute('src')) frame.setAttribute('src', src); }
     };
     set('watch');
-    mode.classList.add('is-ready'); // hidden in the Designer until this runs; without it video and audio both show
+    mode.classList.add('is-ready'); // Designer hides it until this runs, else video and audio both show
     mode.addEventListener('click', function (e) {
       var b = e.target.closest('[vci-media-mode]');
       if (b) set(b.getAttribute('vci-media-mode'));
     });
   }
 
-  // Breadcrumb + series links
   var type = q('crumb-type'), series = q('crumb-series');
   var name = empty(series) ? '' : series.textContent.trim();
   [[type, 'type'], [series, 'series']].forEach(function (c) {
@@ -1542,21 +1459,20 @@
   var more = q('series-link');
   if (more && name) more.setAttribute('href', filter('series', name));
 
-  // Meta line "passage · date": drop empty parts and the dot next to them (classes have no passage).
+  // Drop empty meta parts and the adjacent dot (classes have no passage)
   Array.prototype.forEach.call(root.querySelectorAll('.content_card-meta > .w-dyn-bind-empty'), function (el) {
     var dot = el.nextElementSibling || el.previousElementSibling;
     if (dot && dot.textContent.trim() === '·') dot.remove();
     el.remove();
   });
 
-  // Speaker
   var speaker = q('speaker');
   if (speaker) {
     if (empty(speaker.querySelector('.media-item_speaker-name'))) speaker.remove();
     else Array.prototype.forEach.call(speaker.querySelectorAll('img.w-dyn-bind-empty, .w-dyn-bind-empty'), function (e) { e.remove(); });
   }
 
-  // Series list: newest first, numbered oldest = 1, current item marked and scrolled into view.
+  // List is newest first; oldest is 01
   var list = q('series-list'), aside = q('aside');
   var items = list ? list.querySelectorAll('.w-dyn-item') : [];
   if (!name || items.length < 2) { if (aside) aside.remove(); root.classList.add('is-single'); return; }
@@ -1575,12 +1491,8 @@
 })();
 
 /* ---- src/media-filters.js ---- */
-/* Finsweet filter bar: [vci-filters="count"] shows how many options are checked in its dropdown (its toggle gets .is-active).
-   When the filters change, every dropdown that isn't open opens next time scrolled to the top: Finsweet's empty facets
-   re-sort its options, so an old scroll position would land somewhere arbitrary. The open one keeps its place while
-   you pick in it. (A closed list is display:none and can't be scrolled, so the reset waits until it opens.)
-   The active-filter tags row needs nothing here: Finsweet only puts it in the page while a filter is applied.
-   Empty facets are held back until every item has loaded (see settle below). */
+/* Finsweet filter bar: [vci-filters="count"] shows the checked count per dropdown (toggle gets .is-active); closed dropdowns reopen at the top after a filter change.
+   Also inline [vci-filters="search"] and holding empty facets until every item has loaded. */
 (function () {
   var form = document.querySelector('[fs-list-element="filters"]');
   if (!form || !form.querySelector('[vci-filters="count"]')) return;
@@ -1615,9 +1527,7 @@
     }).observe(toggle, { attributes: true, attributeFilter: ['class'] });
   });
 
-  // Inline search: a dropdown with more than SEARCH_MIN options shows its [vci-filters="search"] field (.is-active on
-  // the wrap) and filters the options by name as you type. Enter checks the first match. Cleared when it closes.
-  // Without the script the field stays hidden in the Designer and the full list scrolls as before.
+  // Inline search for dropdowns with more than SEARCH_MIN options; Enter checks the first match.
   var SEARCH_MIN = 8;
   dds.forEach(function (dd) {
     var input = dd.querySelector('[vci-filters="search"]');
@@ -1627,7 +1537,7 @@
     var options = Array.prototype.slice.call(area.querySelectorAll('label'));
     if (options.length <= SEARCH_MIN) return;
     var none = dd.querySelector('[vci-filters="search-empty"]');
-    var wrap = input.closest('.list-filters_search') || input.parentElement; // the search_field sits inside it
+    var wrap = input.closest('.list-filters_search') || input.parentElement;
     wrap.classList.add('is-active');
     var row = function (label) { return label.closest('.w-dyn-item') || label; };
     var name = function (label) {
@@ -1636,7 +1546,7 @@
     };
     var usable = function (label) {
       if (row(label).style.display === 'none') return false;
-      if (form.classList.contains('is-loading')) return true; // facets aren't final yet, so nothing looks grayed
+      if (form.classList.contains('is-loading')) return true; // facets not final yet
       return !row(label).classList.contains('is-list-emptyfacet') && !label.classList.contains('is-list-emptyfacet');
     };
     function apply() {
@@ -1651,32 +1561,27 @@
       area.dispatchEvent(new Event('scroll')); // the custom scrollbar re-measures
     }
     input.addEventListener('input', apply);
-    input.addEventListener('search', apply); // Escape and the clear button empty a search field without an input event
+    input.addEventListener('search', apply); // Escape/clear button fire no input event
     input.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
-      e.preventDefault(); // don't submit the filters form
+      e.preventDefault(); // don't submit the form
       var first = options.filter(usable)[0];
-      if (first) { first.click(); input.focus({ preventScroll: true }); } // keep typing
+      if (first) { first.click(); input.focus({ preventScroll: true }); }
     });
-    var fine = matchMedia('(pointer: fine)'); // no keyboard pop-up on touch screens
+    var fine = matchMedia('(pointer: fine)'); // no keyboard pop-up on touch
     var wasOpen = false;
     new MutationObserver(function () {
       var open = isOpen(dd);
-      if (open === wasOpen) return; // count and connect classes change too; only act on open and close
+      if (open === wasOpen) return; // other class changes too; act only on open/close
       wasOpen = open;
       if (open) { if (fine.matches) requestAnimationFrame(function () { input.focus({ preventScroll: true }); }); }
       else { input.value = ''; apply(); }
     }).observe(toggle, { attributes: true, attributeFilter: ['class'] });
   });
 
-  // Empty facets settle once. Finsweet loads every page of media in the background (one to several seconds) and
-  // re-works out which options are empty from whatever has arrived, so without this they gray and jump to the
-  // bottom one by one while it loads. The form carries .is-loading in the Designer, which keeps the empty-facet look
-  // switched off. Each option's facet is its own async job that re-runs whenever the items change and writes its count
-  // into the option's [fs-list-element="facet-count"] span when it finishes. Once the last page has landed, those jobs
-  // run back to back (a few ms apart), so the class comes off when the counts have gone quiet for QUIET ms after
-  // loading. If the script never runs, nothing grays, and every option stays clickable.
-  var QUIET = 150;
+  // Hold empty-facet styling (form.is-loading) until all pages have loaded and facet counts are quiet for QUIET ms,
+  // otherwise options gray and jump one by one while loading.
+  var QUIET = 150; // ms
   function settle(l) {
     var loaded = false, timer;
     var done = function () { observer.disconnect(); clearTimeout(timer); form.classList.remove('is-loading'); };
@@ -1704,11 +1609,7 @@
 })();
 
 /* ---- src/list-sort.js ---- */
-/* Sort dropdown for a Finsweet list: [vci-sort="dropdown"] is a Webflow dropdown styled like the filter dropdowns
-   (so it opens below the toggle, unlike a native select), holding radio options [vci-sort="option"] and a toggle
-   label [vci-sort="label"]. Finsweet still sorts from the hidden select[fs-list-element="sort-trigger"] in the same
-   form: option n picks the select's option n. A sort in the URL (sort_date=asc) is shown on load.
-   Choosing with the mouse closes the dropdown; arrow keys move through the options and leave it open. */
+/* Sort dropdown for a Finsweet list: [vci-sort="dropdown"] drives the hidden select[fs-list-element="sort-trigger"] (option n = select option n). */
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll('[vci-sort="dropdown"]'), function (dd) {
     var scope = dd.closest('[fs-list-element="filters"]') || document;
@@ -1722,7 +1623,7 @@
       var l = radio.closest('label');
       return l ? l.textContent.trim() : '';
     }
-    function show() { // the select's current value → checked radio + toggle label
+    function show() { // select value -> checked radio + label
       var i = select.selectedIndex < 0 ? 0 : select.selectedIndex;
       var r = radios[i] || radios[0];
       r.checked = true;
@@ -1746,8 +1647,7 @@
       });
     });
     select.addEventListener('change', show);
-    // A sort in the URL (sort_date=asc): Finsweet applies it but leaves the select alone, so match the select
-    // option "date-asc" to it here (without a change event: the list is already sorted that way).
+    // URL sort (sort_date=asc): Finsweet leaves the select alone; set it quietly (no change event)
     new URLSearchParams(location.search).forEach(function (dir, key) {
       var m = key.match(/^sort_(.+)$/);
       if (!m) return;
@@ -1759,18 +1659,8 @@
 })();
 
 /* ---- src/connected-dropdown.js ---- */
-/* [vci-dropdown="connected"]: an open Webflow dropdown draws its toggle and list as one shape, like the nav pill.
-   The list keeps its own offset below the toggle (the same gap as between toggles) and the concave corner runs around
-   the neighbouring pill at that gap, so spacing stays even.
-   Opening grows the panel diagonally out of the toggle in one motion: top-left anchored, right and bottom edges driven
-   by the same eased progress, the contents laid out at full size, clipped to the panel and fading in with it. Closing
-   runs it back. Opening another dropdown while one is open doesn't close one and open the other: the open panel slides
-   and resizes onto the new toggle in the same motion while the two contents crossfade inside it.
-   The outline is never empty while a toggle is connected (at rest it is exactly the toggle's pill), so the swap
-   between the toggle's own border and the drawn line happens in one frame and can't blink. It is redrawn whenever the
-   toggle or list changes size, e.g. a filter count appearing or options hiding. All looks are in the Designer: the
-   [vci-dropdown="shape"] SVG (fill + line paths) and the .is-connected combos on wrapper, toggle and list. This only
-   writes the outline, the clip and the fade. No script: stock floating dropdown. */
+/* [vci-dropdown="connected"]: open Webflow dropdown draws toggle + list as one shape (like the nav pill), animated open/close/switch.
+   Looks live in Designer ([vci-dropdown="shape"] SVG, .is-connected combos); this only writes the outline, clip and fade. */
 (function () {
   var dds = document.querySelectorAll('[vci-dropdown="connected"]');
   if (!dds.length || !window.MutationObserver) return;
@@ -1805,12 +1695,11 @@
         if (ox) path.setAttribute('transform', 'translate(' + f2(ox) + ' 0)'); else path.removeAttribute('transform');
       });
     }
-    function full() { // the panel's resting width for this toggle
+    function full() {
       var tw = toggle.offsetWidth, th = toggle.offsetHeight;
       return Math.max(list.offsetWidth, tw + Math.max(0, list.offsetTop - th) + th / 2 + radius);
     }
-    // Clip a list (laid out at full size at its own `top`) to a panel spanning x0..x1 and down to y1, all in this
-    // dropdown's coordinates.
+    // list is laid out at full size; clip it to the panel x0..x1, down to y1
     function clip(el, x0, x1, y1, done) {
       if (done) { el.style.removeProperty('clip-path'); return; }
       var lw = el.offsetWidth, lh = el.offsetHeight, top = el.offsetTop;
@@ -1818,14 +1707,12 @@
         f2(Math.max(0, x0)) + 'px)';
     }
 
-    // Draw a pill of width tw at x offset ox (from this toggle's left) with its panel W wide and H tall below it.
     function shape(ox, tw, W, H) {
       var th = toggle.offsetHeight, tr = th / 2, top = list.offsetTop;
       var gap = Math.max(0, top - th) * Math.min(1, H / radius); // eases in so the neck doesn't pop
-      var py = th + gap, y1 = py + H; // panel top and bottom
+      var py = th + gap, y1 = py + H;
       W = Math.max(W, tw);
-      // The shape is the outer edge of the border box. The path runs half a stroke inside it, so the line covers the
-      // same pixels as the toggle's own CSS border: o insets every edge, convex radii shrink by o, the concave one grows.
+      // path runs half a stroke inside the border box so the line covers the toggle's CSS border
       var o = stroke / 2;
       var r = function (n) { return Math.max(0, n - o); };
       var d = 'M' + f2(tr) + ' ' + f2(o) + ' L' + f2(tw - tr) + ' ' + f2(o) + arc(r(tr), 1, tw - o, tr);
@@ -1851,7 +1738,7 @@
     }
 
     function draw() {
-      if (!c.connected || c.fading) return; // a panel fading out under another's slide is drawn by that one
+      if (!c.connected || c.fading) return; // drawn by the panel sliding over it
       var tw = toggle.offsetWidth, lh = list.offsetHeight;
       if (c.morph) { // sliding over from another dropdown's panel
         var m = c.morph, s = c.p, shift = m.ctl.toggle.getBoundingClientRect().left - toggle.getBoundingClientRect().left;
@@ -1869,7 +1756,7 @@
     }
     c.draw = draw;
 
-    function release(other) { // the panel we slid off: hand it back to its own styles
+    function release(other) { // hand the slid-off panel back to its own styles
       other.list.style.removeProperty('display');
       other.list.style.removeProperty('clip-path');
       other.list.style.removeProperty('opacity');
@@ -1891,7 +1778,7 @@
         toggle.classList.add('is-connected');
         draw();
       }
-      if (!c.open) { // folded back into the toggle: hand everything back to its own styles, all in this one step
+      if (!c.open) { // folded: hand everything back to its own styles
         list.style.removeProperty('display');
         list.style.removeProperty('clip-path');
         list.style.removeProperty('opacity');
@@ -1902,18 +1789,18 @@
     }
     function run(from, to) {
       c.from = from; c.to = to; c.start = performance.now();
-      draw(); // this same frame: the outline is in place before the toggle's own border goes
+      draw(); // outline must be drawn before the toggle's border goes
       if (!c.raf) c.raf = requestAnimationFrame(tick);
     }
     c.connect = connect;
 
-    // Another dropdown's panel is showing: take it over and slide it here instead of opening from the toggle.
+    // slide another open panel here instead of opening from the toggle
     function takeOver(other) {
       var g = other.shape, opacity = parseFloat(other.list.style.opacity || '1');
       if (other.raf) { cancelAnimationFrame(other.raf); other.raf = 0; }
       if (other.morph) { release(other.morph.ctl); other.morph = null; }
-      other.p = 0; other.fading = true; // its open flag keeps following Webflow's w--open; sync ignores it while fading
-      other.toggle.classList.remove('is-connected'); // its own border is back; the list stays connected while it fades
+      other.p = 0; other.fading = true; // sync ignores it while fading
+      other.toggle.classList.remove('is-connected'); // list stays connected while it fades
       other.list.style.display = 'block';
       other.dd.style.zIndex = '31'; // its fading contents stay above this fill
       other.setPaths('');
@@ -1957,10 +1844,7 @@
 })();
 
 /* ---- src/fluid-scroll.js ---- */
-/* Fluid Functionalism scrollbar for [vci-scroll="area"]: a thin thumb ([vci-scroll="thumb"] in the sibling
-   [vci-scroll="track"]) that rests narrow and faint, widens on hover (.is-hover) and darkens while dragged
-   (.is-dragging). Looks are in the Designer; .is-custom-scroll hides the native bar and .is-scrollable shows the
-   track. Touch screens and no-script keep native scrolling. */
+/* Custom scrollbar for [vci-scroll="area"] (thumb/track via [vci-scroll]); states .is-hover, .is-dragging, .is-scrollable, .is-custom-scroll. Skipped on touch. */
 (function () {
   if (matchMedia('(pointer: coarse)').matches) return;
   Array.prototype.forEach.call(document.querySelectorAll('[vci-scroll="area"]'), function (area) {
@@ -1981,14 +1865,14 @@
     }
 
     area.addEventListener('scroll', update, { passive: true });
-    if (window.ResizeObserver) new ResizeObserver(update).observe(area); // also fires when the dropdown opens
+    if (window.ResizeObserver) new ResizeObserver(update).observe(area); // fires when a dropdown opens
     track.addEventListener('pointerenter', function () { thumb.classList.add('is-hover'); });
     track.addEventListener('pointerleave', function () { if (!drag) thumb.classList.remove('is-hover'); });
     track.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       var r = thumb.getBoundingClientRect();
       var ratio = (area.scrollHeight - area.clientHeight) / (track.clientHeight - r.height);
-      if (e.target !== thumb) area.scrollTop += (e.clientY - (r.top + r.height / 2)) * ratio; // jump the thumb to the click
+      if (e.target !== thumb) area.scrollTop += (e.clientY - (r.top + r.height / 2)) * ratio; // jump to click
       drag = { y: e.clientY, top: area.scrollTop, ratio: ratio };
       track.setPointerCapture(e.pointerId);
       thumb.classList.add('is-dragging');
@@ -2048,7 +1932,7 @@
     });
     list.addEventListener('pointerleave', hide);
 
-    // Chevron follows the dropdown's open state.
+    // chevron follows open state
     var dd = list.closest('.w-dropdown');
     var toggle = dd && dd.querySelector('.w-dropdown-toggle');
     var icon = dd && (dd.querySelector('[vci-highlight="icon"]') || dd.querySelector('.w-icon-dropdown-toggle'));
@@ -2059,11 +1943,7 @@
 })();
 
 /* ---- src/seasons.js ---- */
-/* Season wordmark. Seasons live in the CMS (Name, Start Month, End Month); a hidden list on the page
-   carries one [vci-season="item"] per season with vci-season-name / -start / -end. From 7 days
-   before a season starts, [vci-season="name"] shows it and [vci-season="qualifier"] reads
-   "Begins December 1"; otherwise the current season shows and the qualifier is removed.
-   Event lists are not affected. Runs before script-draw so the write-on draws the right word. */
+/* Season wordmark: [vci-season="name"] and [vci-season="qualifier"] from CMS [vci-season="item"]s; shows next season 7 days early. Must run before script-draw. */
 (function () {
   var names = document.querySelectorAll('[vci-season="name"]');
   if (!names.length) return;
@@ -2087,17 +1967,8 @@
 })();
 
 /* ---- src/events-calendar.js ---- */
-/* Church calendar. One Events Collection List is the source for everything:
-   - every item with vci-event-start (+ vci-event-end): hidden once ended; its [vci-event="month"] /
-     [vci-event="day"] date tile is filled; its [vci-event="details"] is removed when the body is empty.
-   - [vci-event="link"][vci-event-slug] (the event_card Small variant) links to /events#slug, the
-     event's card in the full list (each item's id is its slug).
-   - landing on /events#slug outlines that card for a moment (.is-highlighted).
-   - [vci-calendar="upcoming"] list: shows only the next vci-calendar-limit events.
-   - [vci-calendar="featured"]: hidden when none of its events are left.
-   - .ics links become webcal:// so calendar apps subscribe.
-   - Google Calendar subscribe links hand Apple devices the feed instead.
-   - [vci-calendar="component"]: the /events upcoming list and its empty message. */
+/* Church calendar from one Events collection list: [vci-event-start/-end] items, [vci-event="month|day|details|link"] parts,
+   [vci-calendar="upcoming|featured|component|empty"] blocks, .ics webcal links and the /events#slug highlight. */
 (function () {
   var MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   function key(y, m, d) { return y * 10000 + (m + 1) * 100 + d; }
@@ -2120,7 +1991,6 @@
 
   var now = new Date(), today = dkey(now);
 
-  // Every event, wherever it is listed.
   var events = all(document, '[vci-event-start]').map(function (el) {
     var start = parse(el.getAttribute('vci-event-start'));
     var end = Math.max(start, parse(el.getAttribute('vci-event-end')) || start);
@@ -2148,13 +2018,12 @@
   all(document, '[vci-calendar="featured"]').forEach(function (block) {
     if (!all(block, '[vci-event-start]').some(function (el) { return el.style.display !== 'none'; })) block.style.display = 'none';
   });
-  all(document, 'a[href*=".ics"]').forEach(function (a) { // the feed itself, not a link that carries it (Google's cid=)
+  all(document, 'a[href*=".ics"]').forEach(function (a) { // only the feed itself, not links carrying it (Google cid=)
     var href = a.getAttribute('href');
     if (/^https?:\/\/[^?#]*\.ics(?:[?#]|$)/i.test(href)) a.setAttribute('href', href.replace(/^https?:/i, 'webcal:'));
   });
 
-  // "Add to your calendar" points at Google Calendar's subscribe page (works anywhere, no script needed). Apple
-  // devices get the feed itself instead, so Apple Calendar subscribes: iPhone, iPad, and Safari on a Mac.
+  // Apple devices get the webcal feed instead of Google's subscribe page (iPhone, iPad, Safari on Mac).
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var macSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
@@ -2165,7 +2034,7 @@
     a.removeAttribute('target');
   });
 
-  // /events#slug (from a Small card): outline that event's card once it has scrolled into view.
+  // /events#slug: outline that event's card
   function landOn() {
     var id = decodeURIComponent(location.hash.slice(1));
     var target = id && document.getElementById(id);
@@ -2179,7 +2048,6 @@
   landOn();
   window.addEventListener('hashchange', landOn);
 
-  // [vci-calendar="component"]: the full upcoming list; [vci-calendar="empty"] shows when nothing is left.
   var comp = q(document, 'component');
   if (!comp) return;
   var empty = q(comp, 'empty');
@@ -2187,13 +2055,11 @@
 })();
 
 /* ---- src/script-draw-paths.js ---- */
-/* Generated by scripts/trim-paths/ from the site font. Do not edit by hand.
-   Each word: the pen line (centerline, in writing order) in em units from the text origin and
-   baseline; width = how thick the pen must be to cover the letters. */
+/* Generated by scripts/trim-paths/ from the site font; do not edit. Per word: pen centerline paths in em units, width = pen thickness. */
 window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.054-.195 .018-.208 .000-.223C-.018-.237-.030-.255-.040-.278C-.050-.300-.059-.328-.062-.357C-.066-.387-.065-.423-.060-.453C-.055-.482-.044-.508-.033-.532C-.021-.557-.007-.579 .010-.600C.027-.621 .047-.642 .072-.660C.098-.678 .135-.697 .163-.708C.190-.718 .207-.721 .237-.725C.268-.729 .281-.737 .343-.730C.404-.723 .558-.695 .605-.685C.652-.675 .613-.672 .623-.672C.632-.672 .654-.685 .662-.685C.671-.685 .666-.677 .675-.675C.684-.673 .703-.672 .718-.672C.733-.673 .750-.674 .765-.677C.780-.681 .799-.688 .810-.695C.821-.702 .827-.710 .830-.718C.833-.725 .833-.733 .830-.740C.827-.747 .819-.754 .810-.757C.801-.761 .794-.764 .777-.760C.761-.756 .728-.744 .710-.735C.692-.726 .679-.716 .670-.708C.661-.699 .665-.690 .657-.685C.650-.680 .643-.691 .627-.675C.612-.659 .596-.641 .565-.590C.534-.539 .491-.467 .443-.367C.394-.268 .301-.064 .273 .005C.244 .074 .265 .042 .270 .048C.275 .053 .278 .058 .302 .037C.327 .017 .343 .009 .417-.077C.492-.164 .666-.386 .748-.480C.829-.574 .876-.612 .907-.640C.939-.668 .932-.650 .938-.647C.943-.645 .950-.645 .938-.623C.925-.600 .885-.556 .860-.515C.835-.474 .826-.460 .785-.378C.744-.295 .643-.088 .613-.022C.583 .043 .604 .010 .605 .018C.606 .025 .611 .021 .618 .020C.624 .019 .625 .028 .645 .010C.665-.008 .673-.011 .735-.085C.797-.159 .945-.346 1.018-.432C1.090-.519 1.129-.561 1.173-.603C1.216-.644 1.246-.663 1.278-.680C1.309-.697 1.348-.701 1.363-.705","len":4.4425,"parent":null,"at":0},{"d":"M.265 .048C.254 .059 .220 .100 .200 .117C.180 .135 .156 .145 .147 .150","len":0.125,"parent":0,"at":0.492},{"d":"M.940-.647C.947-.653 .964-.670 .983-.680C1.001-.690 1.041-.701 1.052-.705","len":0.115,"parent":0,"at":0.662},{"d":"M.605 .020C.591 .035 .544 .089 .520 .110C.496 .131 .472 .139 .463 .145","len":0.155,"parent":0,"at":0.811},{"d":"M1.093-.305C1.088-.303 1.094-.328 1.065-.292C1.036-.257 .946-.129 .920-.090C.894-.051 .911-.071 .910-.060C.909-.049 .911-.031 .915-.022C.919-.014 .927-.010 .932-.007C.938-.005 .934-.005 .950-.007C.966-.010 .980 .022 1.028-.025C1.075-.072 1.182-.245 1.232-.292C1.282-.340 1.309-.311 1.327-.310C1.346-.309 1.342-.297 1.345-.287C1.348-.278 1.363-.288 1.345-.255C1.327-.222 1.257-.121 1.238-.087C1.218-.054 1.228-.067 1.228-.055C1.228-.043 1.229-.024 1.238-.018C1.246-.011 1.257-.007 1.278-.015C1.298-.023 1.322-.025 1.360-.068C1.398-.110 1.482-.230 1.508-.268C1.533-.305 1.508-.285 1.515-.292C1.522-.300 1.543-.307 1.550-.315C1.557-.323 1.535-.307 1.555-.338C1.575-.368 1.645-.466 1.670-.497C1.695-.529 1.699-.520 1.705-.525","len":1.64,"parent":null,"at":0},{"d":"M1.548-.312C1.550-.311 1.553-.304 1.562-.302C1.572-.301 1.593-.301 1.603-.302C1.613-.304 1.619-.311 1.623-.312","len":0.0775,"parent":4,"at":0.864},{"d":"M1.515-.295C1.513-.296 1.515-.302 1.505-.302C1.495-.302 1.463-.296 1.455-.295","len":0.0625,"parent":4,"at":0.864},{"d":"M1.120-.390C1.123-.393 1.133-.405 1.135-.407","len":0.02,"parent":null,"at":0},{"d":"M1.355-.058C1.356-.052 1.357-.031 1.360-.022C1.363-.014 1.365-.010 1.373-.007C1.380-.005 1.396-.005 1.407-.007C1.419-.010 1.418-.004 1.442-.022C1.467-.041 1.527-.101 1.552-.120C1.578-.139 1.578-.114 1.597-.135C1.617-.156 1.643-.217 1.670-.245C1.697-.273 1.735-.294 1.758-.305C1.780-.316 1.790-.314 1.802-.312C1.815-.311 1.830-.303 1.835-.295C1.840-.287 1.839-.274 1.835-.263C1.831-.251 1.831-.244 1.812-.228C1.794-.211 1.747-.178 1.722-.165C1.698-.152 1.677-.152 1.663-.150C1.648-.147 1.642-.148 1.635-.150C1.628-.152 1.625-.160 1.623-.163","len":0.81,"parent":null,"at":0},{"d":"M1.518-.295C1.522-.298 1.542-.310 1.548-.312","len":0.0325,"parent":null,"at":0},{"d":"M1.595-.130C1.595-.117 1.592-.072 1.597-.052C1.603-.033 1.611-.020 1.625-.013C1.639-.005 1.665-.006 1.680-.007C1.695-.009 1.703-.013 1.718-.020C1.732-.028 1.751-.038 1.770-.052C1.789-.067 1.790-.062 1.830-.107C1.870-.152 1.968-.291 2.007-.323C2.047-.354 2.056-.304 2.067-.295C2.079-.286 2.095-.306 2.075-.268C2.055-.229 1.966-.107 1.945-.065C1.924-.023 1.945-.027 1.948-.018C1.950-.008 1.954-.009 1.960-.007C1.966-.006 1.975-.005 1.985-.007C1.995-.010 2.006-.014 2.020-.025C2.034-.036 2.048-.048 2.070-.075C2.092-.102 2.139-.167 2.152-.185","len":1.105,"parent":null,"at":0}]},"Spring":{"width":0.0739,"paths":[{"d":"M.600-.792C.609-.773 .632-.709 .652-.677C.673-.646 .699-.622 .723-.603C.746-.583 .768-.572 .792-.560C.817-.548 .831-.538 .868-.532C.904-.527 .979-.527 1.012-.527C1.046-.528 1.045-.530 1.070-.537C1.095-.545 1.137-.558 1.160-.570C1.183-.582 1.197-.595 1.210-.610C1.223-.625 1.233-.646 1.238-.660C1.242-.674 1.239-.685 1.238-.695C1.236-.705 1.237-.709 1.230-.718C1.223-.726 1.208-.739 1.198-.745C1.187-.751 1.179-.752 1.165-.752C1.151-.752 1.138-.755 1.115-.745C1.092-.735 1.060-.723 1.025-.693C.990-.662 .924-.588 .902-.562C.881-.537 .903-.542 .897-.537C.892-.532 .876-.538 .870-.532C.864-.527 .920-.592 .860-.505C.800-.418 .581-.109 .507-.013C.434 .084 .449 .051 .420 .075C.391 .099 .364 .117 .335 .130C.306 .143 .274 .151 .247 .155C.221 .159 .199 .156 .177 .152C.156 .149 .134 .140 .117 .133C.101 .125 .091 .117 .077 .105C.064 .092 .050 .082 .037 .058C.025 .033 .008-.008 .003-.043C-.003-.077-.000-.121 .003-.150C.005-.179 .012-.195 .020-.217C.028-.240 .035-.258 .050-.282C.065-.307 .085-.336 .110-.362C.135-.389 .170-.419 .203-.440C.235-.461 .268-.477 .302-.490C.337-.502 .367-.512 .407-.515C.448-.518 .504-.515 .545-.505C.586-.495 .635-.461 .652-.453","len":3.11,"parent":null,"at":0},{"d":"M.497 .210C.502 .208 .493 .238 .525 .198C.557 .157 .656 .009 .690-.035C.724-.079 .713-.041 .730-.065C.747-.089 .765-.140 .790-.177C.815-.215 .848-.265 .880-.287C.912-.310 .961-.311 .983-.310C1.004-.309 1.005-.293 1.010-.282C1.015-.272 1.014-.257 1.012-.245C1.011-.233 1.017-.237 1.002-.212C.988-.188 .952-.126 .927-.095C.903-.064 .876-.042 .855-.028C.834-.013 .817-.008 .802-.005C.788-.002 .782 .000 .770-.010C.758-.020 .739-.056 .733-.065","len":1.0625,"parent":null,"at":0},{"d":"M1.180-.325C1.189-.320 1.225-.304 1.235-.295C1.245-.286 1.242-.278 1.242-.270C1.243-.263 1.259-.283 1.238-.250C1.216-.217 1.136-.109 1.115-.072C1.094-.036 1.108-.041 1.110-.030C1.112-.019 1.118-.010 1.127-.007C1.137-.005 1.152-.004 1.167-.013C1.183-.021 1.206-.048 1.220-.058C1.234-.067 1.221-.029 1.252-.068C1.284-.106 1.379-.250 1.410-.290C1.441-.330 1.435-.302 1.440-.305","len":0.7225,"parent":null,"at":0},{"d":"M1.175-.325C1.155-.299 1.073-.194 1.052-.168","len":0.16,"parent":2,"at":0.0},{"d":"M1.255-.065C1.256-.058 1.256-.035 1.260-.025C1.264-.015 1.258-.007 1.278-.007C1.297-.007 1.325 .022 1.375-.025C1.425-.072 1.530-.245 1.580-.292C1.630-.340 1.656-.311 1.675-.310C1.694-.309 1.690-.297 1.692-.287C1.695-.277 1.710-.287 1.690-.250C1.670-.212 1.594-.099 1.575-.062C1.556-.026 1.573-.037 1.575-.030C1.577-.022 1.577-.020 1.585-.018C1.593-.015 1.606-.004 1.625-.015C1.644-.026 1.682-.070 1.700-.083C1.718-.095 1.718-.077 1.732-.092C1.747-.107 1.761-.143 1.785-.172C1.809-.202 1.851-.246 1.875-.268C1.899-.289 1.912-.296 1.930-.302C1.948-.309 1.970-.313 1.985-.307C2.000-.302 2.013-.280 2.018-.270C2.022-.260 2.030-.279 2.013-.250C1.995-.221 1.939-.134 1.910-.095C1.881-.056 1.853-.036 1.840-.018C1.827 .001 1.837 .007 1.830 .018C1.823 .028 1.811 .040 1.800 .045C1.789 .050 1.787 .037 1.762 .048C1.738 .058 1.680 .089 1.653 .105C1.625 .121 1.611 .132 1.595 .145C1.579 .158 1.565 .170 1.558 .185C1.550 .200 1.547 .222 1.548 .235C1.548 .247 1.556 .255 1.562 .260C1.569 .265 1.576 .268 1.587 .268C1.599 .267 1.613 .266 1.630 .255C1.647 .244 1.671 .222 1.690 .203C1.709 .183 1.726 .158 1.742 .138C1.759 .117 1.779 .095 1.788 .080C1.796 .065 1.794 .053 1.795 .048","len":2.205,"parent":null,"at":0},{"d":"M1.468-.390C1.470-.394 1.482-.409 1.485-.412","len":0.025,"parent":null,"at":0},{"d":"M1.735-.090C1.735-.082 1.733-.055 1.735-.043C1.738-.030 1.743-.018 1.750-.013C1.757-.007 1.760-.007 1.775-.007C1.790-.008 1.829-.016 1.840-.018","len":0.17,"parent":null,"at":0}]},"Summer":{"width":0.0759,"paths":[{"d":"M.600-.792C.609-.773 .632-.709 .652-.677C.673-.646 .699-.622 .723-.603C.746-.583 .768-.572 .792-.560C.817-.548 .831-.538 .868-.532C.904-.527 .979-.527 1.012-.527C1.046-.528 1.045-.530 1.070-.537C1.095-.545 1.137-.558 1.160-.570C1.183-.582 1.197-.595 1.210-.610C1.223-.625 1.233-.646 1.238-.660C1.242-.674 1.239-.685 1.238-.695C1.236-.705 1.237-.709 1.230-.718C1.223-.726 1.208-.739 1.198-.745C1.187-.751 1.179-.752 1.165-.752C1.151-.752 1.138-.755 1.115-.745C1.092-.735 1.060-.723 1.025-.693C.990-.662 .924-.588 .902-.562C.881-.537 .903-.542 .897-.537C.892-.532 .876-.538 .870-.532C.864-.527 .920-.592 .860-.505C.800-.418 .581-.109 .507-.013C.434 .084 .449 .051 .420 .075C.391 .099 .364 .117 .335 .130C.306 .143 .274 .151 .247 .155C.221 .159 .199 .156 .177 .152C.156 .149 .134 .140 .117 .133C.101 .125 .091 .117 .077 .105C.064 .092 .050 .082 .037 .058C.025 .033 .008-.008 .003-.043C-.003-.077-.000-.121 .003-.150C.005-.179 .012-.195 .020-.217C.028-.240 .035-.258 .050-.282C.065-.307 .085-.336 .110-.362C.135-.389 .170-.419 .203-.440C.235-.461 .268-.477 .302-.490C.337-.502 .367-.512 .407-.515C.448-.518 .504-.515 .545-.505C.586-.495 .635-.461 .652-.453","len":3.11,"parent":null,"at":0},{"d":"M.853-.055C.838-.047 .781-.015 .762-.007C.744 .000 .746-.005 .740-.007C.734-.010 .728-.012 .725-.020C.722-.028 .715-.037 .720-.055C.725-.073 .727-.086 .755-.128C.783-.169 .868-.273 .890-.302","len":0.4175,"parent":null,"at":0},{"d":"M.855-.055C.856-.049 .858-.028 .863-.020C.867-.012 .863-.007 .880-.007C.897-.008 .934-.005 .963-.025C.991-.045 1.018-.085 1.052-.130C1.087-.175 1.138-.265 1.173-.295C1.207-.325 1.240-.313 1.258-.310C1.275-.307 1.275-.287 1.278-.275C1.280-.263 1.296-.282 1.270-.240C1.244-.198 1.149-.063 1.120-.025C1.091 .013 1.099-.013 1.095-.010","len":0.8025,"parent":null,"at":0},{"d":"M.855-.058C.883-.098 .997-.258 1.025-.297","len":0.25,"parent":null,"at":0},{"d":"M1.280-.263C1.285-.264 1.297-.262 1.312-.270C1.328-.278 1.356-.303 1.370-.310C1.384-.317 1.390-.314 1.397-.310C1.405-.306 1.410-.295 1.413-.287C1.415-.280 1.417-.278 1.415-.268C1.413-.257 1.417-.256 1.397-.223C1.378-.189 1.314-.100 1.298-.068C1.281-.035 1.297-.034 1.300-.025C1.303-.016 1.310-.015 1.315-.013C1.320-.010 1.319-.009 1.333-.013C1.346-.016 1.354 .012 1.397-.035C1.441-.082 1.551-.249 1.595-.295C1.639-.341 1.646-.307 1.660-.310C1.674-.312 1.674-.312 1.680-.310C1.686-.307 1.692-.304 1.695-.295C1.698-.286 1.703-.270 1.700-.258C1.697-.245 1.704-.256 1.677-.217C1.651-.179 1.569-.062 1.542-.028C1.516 .007 1.522-.013 1.518-.010","len":1.15,"parent":null,"at":0},{"d":"M1.702-.263C1.708-.264 1.723-.265 1.735-.273C1.748-.280 1.765-.298 1.778-.305C1.790-.312 1.801-.314 1.810-.312C1.819-.311 1.826-.303 1.830-.297C1.834-.292 1.836-.289 1.835-.278C1.834-.266 1.842-.264 1.823-.230C1.803-.196 1.738-.106 1.720-.072C1.702-.039 1.715-.040 1.718-.030C1.720-.020 1.725-.014 1.735-.013C1.745-.011 1.755-.003 1.778-.020C1.800-.037 1.848-.098 1.870-.115C1.892-.133 1.896-.117 1.907-.125C1.919-.133 1.933-.156 1.940-.160C1.947-.164 1.938-.150 1.950-.150C1.962-.150 1.989-.148 2.015-.158C2.041-.167 2.086-.193 2.107-.207C2.129-.222 2.135-.231 2.143-.245C2.150-.259 2.154-.279 2.152-.290C2.151-.301 2.143-.307 2.132-.310C2.122-.313 2.103-.312 2.090-.310C2.077-.308 2.070-.306 2.055-.297C2.040-.289 2.020-.276 2.002-.260C1.985-.244 1.961-.216 1.950-.200C1.939-.184 1.944-.174 1.938-.163C1.931-.151 1.914-.149 1.910-.130C1.906-.111 1.913-.065 1.915-.048C1.917-.030 1.919-.034 1.925-.028C1.931-.021 1.938-.010 1.952-.007C1.967-.005 1.992-.004 2.015-.013C2.038-.021 2.068-.039 2.092-.058C2.117-.076 2.123-.080 2.163-.125C2.202-.170 2.291-.296 2.328-.325C2.364-.354 2.369-.307 2.380-.297C2.391-.288 2.411-.306 2.393-.270C2.374-.234 2.290-.116 2.268-.080C2.245-.044 2.258-.063 2.257-.052C2.257-.042 2.258-.022 2.265-.015C2.272-.007 2.291-.006 2.303-.007C2.314-.009 2.304 .006 2.333-.022C2.361-.051 2.449-.154 2.473-.180","len":2.2425,"parent":null,"at":0}]},"Fall":{"width":0.0715,"paths":[{"d":"M-.372 .070C-.362 .080-.338 .116-.312 .133C-.287 .149-.252 .162-.223 .168C-.193 .173-.167 .173-.135 .168C-.103 .162-.066 .150-.033 .133C.001 .115 .035 .090 .065 .065C.095 .040 .112 .025 .147-.020C.183-.065 .257-.168 .280-.203C.303-.237 .278-.220 .285-.228C.292-.235 .315-.241 .323-.250C.330-.259 .317-.255 .333-.280C.348-.305 .367-.334 .417-.398C.468-.461 .594-.614 .637-.660C.681-.706 .670-.667 .677-.672C.685-.678 .668-.678 .685-.693C.702-.707 .743-.741 .780-.760C.817-.779 .870-.798 .905-.805C.940-.812 .967-.808 .990-.805C1.013-.802 1.030-.794 1.042-.785C1.055-.776 1.061-.764 1.062-.750C1.064-.736 1.062-.716 1.050-.700C1.038-.684 1.016-.664 .993-.652C.969-.641 .945-.635 .910-.632C.875-.630 .821-.634 .785-.637C.749-.641 .713-.650 .695-.655C.677-.660 .684-.669 .675-.670C.666-.671 .659-.659 .640-.662C.621-.666 .605-.681 .562-.693C.520-.704 .438-.724 .388-.730C.337-.736 .302-.735 .260-.728C.218-.720 .168-.699 .135-.682C.103-.666 .085-.648 .065-.627C.045-.607 .027-.581 .013-.557C-.002-.534-.013-.507-.020-.485C-.027-.463-.029-.446-.030-.427C-.031-.409-.032-.394-.028-.372C-.023-.351-.015-.319-.003-.297C.010-.276 .029-.257 .045-.245C.061-.233 .085-.228 .092-.225","len":3.07,"parent":null,"at":0},{"d":"M.287-.230C.285-.232 .276-.241 .270-.242C.264-.244 .263-.245 .250-.240C.237-.235 .204-.217 .195-.212","len":0.095,"parent":0,"at":0.242},{"d":"M.325-.250C.327-.248 .318-.245 .335-.240C.352-.235 .397-.225 .425-.223C.453-.220 .485-.221 .505-.225C.525-.229 .536-.242 .542-.245","len":0.22,"parent":null,"at":0},{"d":"M.665-.048C.650-.041 .598-.014 .578-.007C.557-.001 .553-.005 .545-.010C.537-.015 .530-.026 .527-.037C.525-.049 .525-.063 .527-.077C.530-.092 .534-.103 .545-.122C.556-.142 .578-.174 .595-.195C.612-.216 .632-.235 .647-.250C.663-.265 .675-.275 .690-.285C.705-.295 .723-.304 .738-.307C.753-.311 .768-.311 .780-.305C.792-.299 .806-.283 .807-.270C.809-.257 .813-.262 .790-.225C.767-.188 .686-.083 .667-.048C.649-.012 .674-.022 .677-.015C.681-.008 .679-.006 .690-.005C.701-.004 .718 .001 .745-.010C.772-.021 .784 .010 .855-.072C.926-.155 1.113-.432 1.170-.507C1.227-.583 1.193-.522 1.198-.525","len":1.42,"parent":null,"at":0},{"d":"M.850-.062C.851-.055 .850-.027 .855-.018C.860-.008 .871-.005 .882-.005C.894-.005 .905-.006 .922-.015C.940-.024 .969-.051 .985-.060C1.001-.069 1.003-.055 1.020-.070C1.037-.085 1.033-.076 1.087-.150C1.142-.224 1.297-.450 1.345-.512C1.393-.575 1.368-.523 1.373-.525","len":0.68,"parent":null,"at":0},{"d":"M1.022-.068C1.022-.062 1.018-.047 1.020-.037C1.022-.028 1.021-.014 1.032-.010C1.044-.006 1.066-.004 1.087-.013C1.109-.021 1.129-.033 1.160-.062C1.191-.092 1.254-.167 1.272-.188","len":0.3125,"parent":null,"at":0}]}};
 
 /* ---- src/script-draw.js ---- */
-/* Script lettering (.text-style-script) writes itself on when it scrolls into view, from the stroke paths in script-draw-paths.js. */
+/* Writes .text-style-script and [vci-draw] lettering on as it scrolls into view (paths from script-draw-paths.js). */
 (function () {
   var PATHS = window.__scriptDrawPaths || {};
   if (!window.IntersectionObserver || !Element.prototype.animate) return;
@@ -2235,7 +2101,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     var x = line.left - box.left, y = mark.getBoundingClientRect().top - box.top;
     host.removeChild(mark);
 
-    // <svg> over the text: the same word, masked by the pen line.
+    // svg copy of the word, masked by the pen path
     var id = 'script-draw-' + (++uid);
     var svg = el('svg', { 'aria-hidden': 'true' });
     svg.style.cssText = 'position:absolute;left:0;top:0;width:' + box.width + 'px;height:' + box.height +
@@ -2261,11 +2127,8 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     if (cs.position === 'static') host.style.position = 'relative';
     host.appendChild(svg);
 
-    // One continuous pen. All strokes sit end to end on a single line (twigs, the little hooks
-    // hanging off a stroke, start where the pen passes them), and one ease runs over the whole
-    // word, so it reads as a single movement rather than separate strokes.
-    // Lengths are measured (getTotalLength), not normalised with pathLength, which Safari can
-    // ignore for dashes.
+    // One pen: strokes end to end under one ease; twigs start where the pen passes them.
+    // Measured lengths, not pathLength: Safari can ignore it for dashes.
     var len = strokes.map(function (s) { return s.getTotalLength() || 0.001; });
     var from = [], span = 0, total = 0;
     data.paths.forEach(function (p, i) {
@@ -2274,11 +2137,10 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       span = Math.max(span, from[i] + len[i]);
     });
     var dur = setting(host, 'duration', 1800), STEPS = 48;
-    var ease = function (t) { return 1 - Math.pow(1 - t, 3); }; // quick start, long soft finish (cubic out)
+    var ease = function (t) { return 1 - Math.pow(1 - t, 3); }; // cubic out
     var anims = strokes.map(function (path, i) {
       var L = len[i];
-      // One dash the length of the stroke, then a longer gap; offset just past the dash so
-      // nothing shows before the pen arrives (a zero-length dash would still draw its round cap).
+      // Offset just past the dash: a zero-length dash would still draw its round cap.
       path.setAttribute('stroke-dasharray', L + ' ' + (L + 1));
       path.setAttribute('stroke-dashoffset', L + 0.01);
       var frames = [];
@@ -2296,7 +2158,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   }
 
   function init() {
-    window.__scriptDrawReady = true; // the head part (script-draw-early.js) leaves the rest to us
+    window.__scriptDrawReady = true; // tells script-draw-early.js to leave the rest to us
     var els = document.querySelectorAll('.text-style-script, [vci-draw]:not([vci-draw="false"])');
     if (!els.length) return;
     var io = new IntersectionObserver(function (entries) {
@@ -2308,12 +2170,12 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     }, { threshold: 0.6 });
     Array.prototype.forEach.call(els, function (host) {
       if (host.__draw) return;
-      if (host.__held) host.style.color = ''; // held by the head part: read the real color first
+      if (host.__held) host.style.color = ''; // held by script-draw-early.js: read real color first
       var data = pathsFor(host);
-      if (!data) return; // nothing to write on: it just shows
+      if (!data) return;
       host.__draw = data;
       host.__color = getComputedStyle(host).color;
-      host.style.color = 'transparent'; // hidden until it writes on; layout untouched
+      host.style.color = 'transparent'; // layout untouched
       io.observe(host);
     });
   }
@@ -2321,16 +2183,11 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 })();
 
 /* ---- src/parallax.js ---- */
-/* Parallax: [vci-parallax="true"] (bound to a component's Parallax prop) (Webflow writes "True"/"False", so the match ignores case) holds a photo that drifts down
-   slower than the page as its section scrolls away. The room for the drift is built in Webflow: the
-   image is taller than its frame and starts shifted up (home-hero_image: height 115%, top -15%), so
-   RATE must stay at or under that 15%. vci-parallax-rate overrides it (0–1). Off under reduced motion, and
-   on phones (767px and down), where scroll-linked transforms judder; there the image's small-breakpoint
-   styles drop the extra room (top 0, height 100%), so nothing is cropped for a drift that never happens. */
+/* Parallax drift for media in [vci-parallax="true"] (case-insensitive); [vci-parallax-rate] overrides RATE. Off for reduced motion and phones. */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var RATE = 0.15;
-  // Looked up on every frame: depth-parallax.js may swap the <img> for <img-auto-parallax> after load.
+  var RATE = 0.15; // must stay <= the 15% of extra image height built in Webflow
+  // looked up per frame: depth-parallax.js may swap <img> for <img-auto-parallax>
   var MEDIA = 'img-auto-parallax, img, picture, video';
   function media(it) { return it.el.querySelector(MEDIA); }
   var items = Array.prototype.map.call(document.querySelectorAll('[vci-parallax="true" i]'), function (el) {
@@ -2347,7 +2204,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     var vh = innerHeight;
     items.forEach(function (it) {
       var r = it.el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return; // off screen: leave it where it is
+      if (r.bottom < 0 || r.top > vh) return; // off screen
       var y = Math.min(Math.max(-r.top, 0), r.height) * it.rate;
       var m = media(it); if (m) m.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
     });
@@ -2368,13 +2225,8 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 })();
 
 /* ---- src/fan.js ---- */
-/* Fan: [vci-fan="true"] on a row of photos (image_strip's image-strip_list). The side photos start
-   pulled halfway in toward the featured one (child with .is-featured, else the middle child) and spread out to
-   their places as the row scrolls into view. Tied to scroll position, so it reverses on the way back up.
-   Layout, bottom alignment, stacking (z-index per item) and transform-origin (bottom centre) are built in
-   Webflow; this only writes a transform on each item's first child (the image wrapper), never on the
-   item itself, which reveal.js may animate. Off on phones (767px and down, where the row is a swipe
-   carousel) and under reduced motion: the photos then just sit in their places. */
+/* [vci-fan="true"] row of photos: side photos start pulled toward the featured one (.is-featured, else middle) and spread as the row scrolls in.
+   Writes transform on each item's first child only (reveal.js may animate the item). Off at 767px and down and under reduced motion. */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var REACH = 0.5;   // how far toward the featured photo a side photo starts (1 = fully behind it)
@@ -2391,8 +2243,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   var queued = false;
   rows.forEach(function (row) { row.cur = null; });
 
-  // Distance from each photo's resting centre to the featured photo's centre. offsetLeft ignores
-  // transforms, so this reads the resting layout even mid-fan.
+  // offsetLeft ignores transforms, so this reads the resting layout even mid-fan
   function measure() {
     rows.forEach(function (row) {
       var hubX = row.hub.offsetLeft + row.hub.offsetWidth / 2;
@@ -2400,15 +2251,14 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     });
   }
 
-  // Each row eases its drawn progress (cur) toward the scroll position's progress, so the photos
-  // glide after the scroll instead of being locked to it; frames keep running until it settles.
+  // Ease drawn progress (cur) toward scroll progress; frames run until it settles
   function update() {
     queued = false;
     if (phone.matches) return;
     var vh = innerHeight, moving = false;
     rows.forEach(function (row) {
       var r = row.el.getBoundingClientRect();
-      // 0 as the row's top enters at the bottom of the screen, 1 once its bottom is 90% of the way down.
+      // 0 as the row top enters the bottom of the screen, 1 when its bottom is 90% down
       var p = Math.min(Math.max((vh - r.top) / (vh * 0.1 + r.height), 0), 1);
       var target = p * p * (3 - 2 * p); // ease in and out
       var far = r.bottom < -vh || r.top > vh * 2;
@@ -2442,29 +2292,20 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   arm();
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', function () { measure(); queue(); });
-  // Fonts and images can shift the row after first paint.
+  // fonts and images can shift the row
   addEventListener('load', function () { measure(); queue(); });
 })();
 
 /* ---- src/strip-carousel.js ---- */
-/* Strip drift: [vci-carousel="true"] on a row of photos (image_strip's image-strip_list). The photos drift
-   slowly and continuously to the left along the arch Webflow lays out: each photo's position, size and
-   height are worked out from where it is along the row: size and height follow one smooth swell that
-   peaks at the middle place and runs out to just past each edge (sizes and gap measured from Webflow's
-   layout), and positions are chained from the photo nearest the middle so neighbours keep Webflow's exact
-   gap. A photo grows, rises and comes into focus as it nears the middle, and blurs and settles lower as it
-   heads out.
-   The one leaving the left edge comes back round (out of sight) to wait off the right edge.
-   Extra photos carry .is-queued (display none) and wait off screen. Webflow's layout is what the Designer,
-   no-script and reduced-motion visitors see. Off on phones (767px and down), where the row is a swipe
-   carousel holding every photo. Eases to a stop while the row is off screen or the tab is hidden. */
+/* Strip drift: [vci-carousel="true"] row of photos drifts left along Webflow's arch, sized and blurred by position.
+   Off on phones (767px and down) and under reduced motion; Webflow's layout shows then. */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SECONDS_PER_PLACE = 18; // how long a photo takes to drift from one place to the next
-  var BLUR = 2.5;  // px of blur a photo has once it is off the edge (none across the middle)
-  var FADE = 0.3;  // how much a photo fades by the time it is off the edge
-  var PEAK = 3;    // how sharply the size peaks at the centre (higher = narrower peak)
-  var EDGE = 0.55; // share of the half-trip from the centre that stays sharp and opaque
+  var SECONDS_PER_PLACE = 18; // s
+  var BLUR = 2.5;  // px at the edge
+  var FADE = 0.3;  // opacity lost at the edge
+  var PEAK = 3;    // higher = narrower peak
+  var EDGE = 0.55; // share of half-trip that stays sharp
   var phone = matchMedia('(max-width: 767px)');
 
   Array.prototype.forEach.call(document.querySelectorAll('[vci-carousel="true" i]'), function (list) {
@@ -2481,9 +2322,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       });
     }
 
-    // Read the places Webflow laid out, plus one waiting off each side. pts[0] is off the left,
-    // pts[1..V] the visible places, pts[V+1] off the right. Needs every place filled plus one
-    // photo waiting off each side.
+    // pts[0] off left, pts[1..V] visible places, pts[V+1] off right
     function measure() {
       clear();
       var box = list.getBoundingClientRect();
@@ -2501,17 +2340,12 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       return true;
     }
 
-    // Size and height: one smooth swell across the whole trip, 1 at the middle place and 0 at the places
-    // waiting off each edge, so a photo keeps growing from the moment it comes into view. The swell is a
-    // bell (Gaussian) curve rescaled to run 0..1: it rises all the way in from the edge, peaks only as a photo
-    // passes the centre and starts dipping again straight away, with no flat stretch and no corners. PEAK sets
-    // how narrow the top is. Calibrated so the outer visible places keep Webflow's outer size. Widths,
-    // heights and how far the bottom drops all follow it.
+    // 1 at the middle place, 0 at the places off each edge (rescaled Gaussian; PEAK sets its width)
     function swell(q) {
       var mid = (V + 1) / 2, e = Math.max(-1, Math.min(1, (q - mid) / mid)), lo = Math.exp(-PEAK);
       return (Math.exp(-PEAK * e * e) - lo) / (1 - lo);
     }
-    // 0 across the middle, easing to 1 only over the outer part of the trip (smoothstep), for the edge fade.
+    // 0 across the middle, smoothstep to 1 over the outer trip
     function edge(q) {
       var mid = (V + 1) / 2, d = Math.min(1, Math.abs(q - mid) / mid), k = Math.max(0, Math.min(1, (d - EDGE) / (1 - EDGE)));
       return k * k * (3 - 2 * k);
@@ -2524,13 +2358,11 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       return { w: w, h: h, y: bottom - h, z: Math.round(1 + 2 * f), k: edge(q) };
     }
 
-    // Positions: the photo nearest the middle is the anchor; it moves at a steady pace and every other
-    // photo is chained off it (neighbour's width + Webflow's gap), so gaps stay exact while sizes change.
-    // The pace (one place = half the two neighbouring widths + gap, at half a place either side of the
-    // middle) makes the hand-over to the next anchor seamless, and the swell's symmetry keeps it smooth.
+    // Photo nearest the middle is the anchor; the rest chain off it so gaps stay exact.
+    // pace = half the two neighbouring widths + gap at half a place off the middle; keeps the anchor hand-over seamless
     function draw() {
       var mid = (V + 1) / 2, big = pts[Math.round(mid)];
-      var qs = items.map(function (it, i) { return ((i + 1 - t) % n + n) % n; }); // 0 off left .. V+1 off right, beyond waits
+      var qs = items.map(function (it, i) { return ((i + 1 - t) % n + n) % n; }); // 0 off left .. V+1 off right; beyond waits
       var a = 0, best = 1e9;
       qs.forEach(function (q, i) { var d = Math.abs(q - mid); if (q <= V + 1 && d < best) { best = d; a = i; } });
       var pace = size(mid + 0.5).w + gap;
@@ -2552,7 +2384,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
         it.style.height = s.h.toFixed(1) + 'px';
         it.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px,0)';
         it.style.zIndex = i in pos ? s.z : 0;
-        var blur = BLUR * s.k; // soft focus and a slight fade only toward the edges
+        var blur = BLUR * s.k;
         it.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px)' : '';
         it.style.opacity = s.k > 0.001 ? (1 - FADE * s.k).toFixed(3) : '';
       });
@@ -2563,7 +2395,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
       last = now;
       var want = on && seen && !document.hidden ? 1 / SECONDS_PER_PLACE : 0;
-      speed += (want - speed) * Math.min(dt * 1.5, 1); // ease in and out of motion
+      speed += (want - speed) * Math.min(dt * 1.5, 1);
       t += speed * dt;
       draw();
       if (want || speed > 1e-4) raf = requestAnimationFrame(frame); else { speed = 0; last = 0; }
@@ -2598,22 +2430,9 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 })();
 
 /* ---- src/depth-parallax.js ---- */
-/* Depth parallax: [vci-depth="true"] (Webflow writes "True"/"False", so the match ignores case) on the
-   wrapper of a photo swaps the photo for antfu's <img-auto-parallax> (MIT,
-   https://github.com/antfu/img-auto-parallax), which shifts precomputed depth layers as the pointer moves
-   over that photo. Used on the /about/history timeline (wrappers bound to the History collection's
-   "Image depth map" / "Image 2 depth map" fields). Attributes on the same wrapper:
-     vci-depth-map        URL of the photo's grayscale depth PNG (near = bright). Required: without it the
-                          photo stays plain, so visitors never download the ~48 MB in-browser depth model.
-                          Make one with `npx img-auto-parallax-build precompute photo.jpg` (about 1 s).
-     vci-depth-intensity  1-10 (default 3), mapped to the library's strength 0.01-0.10.
-     vci-depth-focus      true: keep what's under the pointer sharp and blur the rest by depth (off by default).
-     vci-depth-focus-x/-y Resting focus point, in % of the photo (default 50/50), read from the depth map.
-   Desktop only (hover + fine pointer), off under reduced motion and without WebGPU, where nothing is
-   downloaded and the plain photo stays. The library loads from jsDelivr after the page has loaded, and each
-   photo starts only as it nears the viewport. The pointer is tracked on the window and tested against each
-   photo's box, so text laid over a photo doesn't interrupt it. The new element takes over the photo's
-   classes, so size, crop and the scroll drift in parallax.js carry over unchanged. */
+/* Swaps the photo in [vci-depth="true"] wrappers (Webflow writes "True") for antfu's <img-auto-parallax>, driven by a precomputed
+   depth map (vci-depth-map, required; also vci-depth-intensity, vci-depth-focus[-x/-y]). Desktop pointer + WebGPU only.
+   Make a depth map: npx img-auto-parallax-build precompute photo.jpg */
 (function () {
   if (!('gpu' in navigator) || !window.isSecureContext) return;
   if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2676,7 +2495,6 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     live.push({ el: el, on: false });
   }
 
-  // Resting focus: sample the depth map around the focus point and hand that depth to focus-depth.
   function focusAt(wrap, el) {
     var fx = pct(wrap.getAttribute('vci-depth-focus-x')), fy = pct(wrap.getAttribute('vci-depth-focus-y'));
     var map = new Image();
@@ -2703,28 +2521,15 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 })();
 
 /* ---- src/history.js ---- */
-/* History timeline (/history). Built in Webflow from the History collection:
-   section_history[vci-history="section"] > history_sticky > history_track[vci-history="track"] holding an
-   intro panel (history_item.is-intro) and the Collection List (history_list-wrapper and history_list are
-   display: contents, so each history_item[vci-history-layout bound to "Panel layout"] is a panel in the
-   track), plus history_hint[vci-history="hint"] with history_progress-bar[vci-history="progress"].
-   - Panel layout: each item and its history_* parts get the combo is-<layout> (is-image-left,
-     is-full-image), so every layout is styled in the style panel. "Image right" is the default look.
-   - Photos left empty in the CMS: their history_image-wrapper gets is-empty (display none in Webflow).
-   - 768px and wider: the section is made tall enough that scrolling down moves the track sideways
-     through the sticky full-screen frame; the progress bar fills and the "Scroll to continue" hint
-     gets is-done at the end. Narrower: the panels stack (styled in Webflow), nothing is set here.
-   - Smooth scroll: when the page loads Lenis (History page footer code), it is started here.
-     Off under reduced motion; touch keeps native scrolling.
-   - Sideways trackpad swipes move the timeline too (as well as scrolling down), but only while the
-     timeline is on screen; elsewhere a sideways swipe keeps the browser's back/forward gesture. */
+/* History timeline (/history): [vci-history="section"] scrolls the track sideways at 768px and wider; narrower, panels stack in Webflow.
+   Starts Lenis if the page loads it; sideways trackpad swipes move it only while it is on screen. */
 (function () {
   var section = document.querySelector('[vci-history="section"]');
   if (!section) return;
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Is the sideways timeline on screen (wide layout only)? Then a sideways swipe scrolls the page.
+  // wide layout only: is the timeline on screen?
   function sideways() {
     if (!dist) return false;
     var r = section.getBoundingClientRect();
@@ -2763,15 +2568,11 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   var wide = matchMedia('(min-width: 768px)'), dist = 0, queued = false;
   var line = track.querySelector('[vci-history="line"]');
   var path = line && line.querySelector('path:not([vci-history])');
-  // Progress stroke: a second path (brand green) on the same line, drawn up to the middle of the screen.
+  // brand-green progress path, drawn up to mid-screen
   var prog = line && line.querySelector('[vci-history="line-progress"]');
   var progLen = 0, progXs = [], SAMPLES = 400;
 
-  // The timeline line: the Webflow-built svg[vci-history="line"] behind the panels gets a path through
-  // every year dot. Where the next dot sits higher or lower (panels whose text is set lower), the line
-  // turns 90° at the boundary between the panels and 90° again into the dot, with rounded corners.
-  // Once drawn, the track's straight stand-in line (its background, what the Designer shows) is
-  // switched off with .is-drawn.
+  // Draws the path through every year dot, with rounded 90° turns at panel edges; .is-drawn hides the stand-in line.
   function drawLine() {
     if (!path) return;
     if (!wide.matches) { track.classList.remove('is-drawn'); return; }
@@ -2805,19 +2606,18 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       progress(0);
     }
   }
-  // Length along the line where it reaches x (the line only moves right, so x rises with length).
+  // Length where the line reaches x (x rises with length).
   function progress(x) {
     if (!prog || !progLen) return;
     var lo = 0, hi = SAMPLES;
     while (lo < hi) { var mid = (lo + hi) >> 1; if (progXs[mid] < x) lo = mid + 1; else hi = mid; }
-    // Interpolate within the sample so the stroke moves smoothly, not in sample-sized jumps.
+    // interpolate so the stroke doesn't jump per sample
     var f = lo;
     if (lo > 0 && progXs[lo] > progXs[lo - 1]) f = lo - 1 + Math.min(Math.max((x - progXs[lo - 1]) / (progXs[lo] - progXs[lo - 1]), 0), 1);
     progTarget = progLen * f / SAMPLES;
     if (!progRaf) progRaf = requestAnimationFrame(progStep);
   }
-  // Ease the drawn length toward the target each frame, so the vertical turns (which have no
-  // horizontal travel of their own) draw over a few frames instead of appearing at once.
+  // Ease toward the target so vertical turns draw over a few frames.
   var progCur = 0, progTarget = 0, progRaf = 0;
   function progStep() {
     progRaf = 0;
@@ -2859,30 +2659,26 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 })();
 
 /* ---- src/reveal.js ---- */
-/* Entrances: cards, headings, text, media fade and rise in once, in reading order: on page load for
-   what is already on screen (held from the first paint by reveal-early.js), on scroll for the rest.
-   vci-reveal="false" opts out; vci-reveal opts in; vci-reveal-delay / -duration or --reveal-delay / --reveal-duration tune timing. */
+/* Fade-and-rise entrances in reading order: on load for on-screen content (held by reveal-early.js), on scroll for the rest.
+   vci-reveal="false" opts out, vci-reveal opts in; vci-reveal-delay/-duration or --reveal-delay/--reveal-duration tune timing. */
 (function () {
   if (!window.IntersectionObserver || !Element.prototype.animate) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // Matches come back in document order, so a card is always seen before its contents, which are
-  // then skipped as nested: the card moves as one piece.
+  // Document order: a card is seen before its contents, which are then skipped as nested.
   var CARDS = '.w-dyn-item,[class$="_card"],[class*="_card "],[class*="-card"],[class$="_item"],[class*="_item "]';
   var DEFAULTS = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,.button,.w-button';
   var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,.nav_component,.text-style-script,[data-w-id]';
   var EASE = 'cubic-bezier(.2,.7,.2,1)', RISE = '0 1rem', STAGGER = 70, MAX_STAGGER = 5;
   var DURATION = 600;
-  // Page load: whatever is on screen enters in reading order. Media only fades (a full-bleed
-  // background image that rises would open a gap at its edge).
+  // Media only fades on load: a rising full-bleed image would open a gap at its edge.
   var MEDIA = 'img,picture,video', LOAD_DELAY = 80, LOAD_STAGGER = 90, LOAD_MAX = 8, LOAD_MEDIA = 1000;
 
   function off(el) {
     var o = el.closest('[vci-reveal]');
     return !!o && (o.getAttribute('vci-reveal') || '').toLowerCase() === 'false';
   }
-  // Direction: vci-reveal-from="right" | "left" on an ancestor (e.g. a sideways timeline) slides in from
-  // that side instead of rising from below.
+  // vci-reveal-from="right"|"left" on an ancestor slides in from that side instead of rising.
   function rise(el) {
     var h = el.closest('[vci-reveal-from]'), v = h && h.getAttribute('vci-reveal-from');
     return v === 'right' ? '2.5rem 0' : v === 'left' ? '-2.5rem 0' : RISE;
@@ -2901,24 +2697,21 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     for (var i = 0; i < found.length; i++) {
       var el = found[i];
       if (el.closest(SKIP) || off(el)) continue;
-      // One entrance per piece of content: not inside another element that is revealing.
       var up = el.parentElement, nested = false;
       for (; up && up !== root; up = up.parentElement) if (set.has(up)) { nested = true; break; }
       if (nested) continue;
       set.add(el); targets.push(el);
     }
 
-    // Read every position first, then write: one layout pass.
     var vh = innerHeight, vw = innerWidth, onLoad = [], waiting = [];
     targets.forEach(function (el) {
       var r = el.getBoundingClientRect();
       if (!r.width || !r.height) return; // not rendered: leave alone
-      // On screen in both directions: content in a sideways track can be in view vertically but off to the side.
+      // check both axes: sideways-track content can be in view vertically but off to the side
       (r.top < vh && r.bottom > 0 && r.left < vw && r.right > 0 ? onLoad : waiting).push(el);
     });
 
-    // On screen at load: enter now, in reading order. Only when the head part held them
-    // (reveal-early.js), otherwise they've already been painted and an entrance would flash.
+    // Only enter on load if reveal-early.js held them; otherwise they already painted and it would flash.
     var early = window.__revealHeld;
     window.__revealReady = true;
     if (early) {
@@ -2931,7 +2724,6 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
           fill: 'backwards'
         });
       });
-      // Everything the head part held: hand back to the animation (or simply show it).
       early.forEach(function (el) { el.style.opacity = ''; });
     }
     if (!waiting.length) return;
@@ -2946,13 +2738,13 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
         easing: EASE,
         fill: 'backwards'
       });
-      el.style.opacity = ''; // the animation holds it hidden until it starts
+      el.style.opacity = ''; // animation holds it hidden until it starts
     }
     function revealAll() { pending.forEach(function (el) { reveal(el); }); }
 
     var io = new IntersectionObserver(function (entries) {
       var batch = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
-      // Reading order within a batch, so a row of cards or a heading + paragraph cascade.
+      // reading order within a batch
       batch.sort(function (a, b) { return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; });
       batch.forEach(function (el, k) { reveal(el, Math.min(k, MAX_STAGGER) * STAGGER); });
     }, { rootMargin: '0px 0px -8% 0px' });

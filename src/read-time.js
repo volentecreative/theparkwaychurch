@@ -1,4 +1,4 @@
-/* "X min read" from the word count of the nearest [vci-read-time="source"] into [vci-read-time="value"]; removes [vci-read-time="wrap"] when there is nothing to count. */
+/* [vci-read-time="value"]: "X min read" from the nearest [vci-read-time="source"]; removes [vci-read-time="wrap"] if empty. */
 (function () {
   var WPM = 225;
   function run(root) {

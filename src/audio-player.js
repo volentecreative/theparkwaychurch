@@ -1,13 +1,5 @@
-/* Audio player [vci-audio="player"], built in Webflow (audio-player_*): a play/pause button
-   [vci-audio="toggle"] with two icons (audio-player_icon, and .is-pause), a waveform row
-   [vci-audio="wave"] holding one bar [vci-audio="bar"], a time readout [vci-audio="time"] and the
-   <audio vci-audio="audio"> itself (no native controls).
-   - The one Webflow bar is copied to fill the row. Heights come from vci-audio-peaks on the player
-     (comma-separated 0–1 values, e.g. real peaks stored in the CMS) when present; otherwise a steady
-     shape generated from the audio URL, so each recording keeps its own look.
-   - Playing: icons and the player get .is-playing; bars up to the playhead get .is-played.
-   - Click or drag the waveform to seek; it is a slider for keyboards (arrows ±5s, Home/End).
-   - Time shows the length until playback starts, then the time remaining. */
+/* Audio player [vci-audio="player"] (toggle, wave, bar, time, audio): bars from vci-audio-peaks (comma-separated 0-1) or seeded from the URL.
+   Click/drag the waveform to seek; keyboard arrows +/-5s, Home/End. */
 (function () {
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
   function fmt(s) {
@@ -36,13 +28,12 @@
     var given = (player.getAttribute('vci-audio-peaks') || '').split(',').map(parseFloat).filter(function (v) { return !isNaN(v); });
     if (given.length) peaks = given;
 
-    // Generated once at a fixed resolution, then sampled to however many bars fit, so the shape
-    // stays the same when the row's width changes.
+    // Fixed resolution, sampled per bar count, so the shape survives resizes.
     if (!peaks) {
       var rnd = seeded(audio.getAttribute('src')), v = 0.4;
       peaks = [];
       for (var k = 0; k < 160; k++) {
-        v += (rnd() - 0.5) * 0.5; // a wandering level with speech-like jitter
+        v += (rnd() - 0.5) * 0.5; // wandering level with jitter
         v = Math.min(Math.max(v, 0.15), 0.95);
         peaks.push(rnd() < 0.12 ? 0 : Math.min(1, v * (0.55 + rnd() * 0.6)));
       }
@@ -111,7 +102,7 @@
       paint();
     });
 
-    // Speed [vci-audio="speed"]: each press steps through the rates; the button shows the current one.
+    // [vci-audio="speed"]: each press steps through RATES.
     var speed = player.querySelector('[vci-audio="speed"]'), RATES = [1, 1.25, 1.5, 2, 0.75];
     if (speed) speed.addEventListener('click', function () {
       var r = RATES[(RATES.indexOf(audio.playbackRate) + 1) % RATES.length] || 1;
@@ -119,8 +110,7 @@
       speed.textContent = r + '×';
       speed.setAttribute('aria-label', 'Playback speed ' + r + '×');
     });
-    // Download [vci-audio="download"]: links to the file. ("download" is a reserved attribute in Webflow.)
-    // Browsers only honour download= for same-origin files; from another host it opens in a new tab.
+    // "download" is reserved in Webflow, so set here; cross-origin files open in a new tab instead.
     var dl = player.querySelector('[vci-audio="download"]');
     if (dl) {
       dl.setAttribute('href', audio.getAttribute('src'));

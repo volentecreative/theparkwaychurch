@@ -1,8 +1,4 @@
-/* Season wordmark. Seasons live in the CMS (Name, Start Month, End Month); a hidden list on the page
-   carries one [vci-season="item"] per season with vci-season-name / -start / -end. From 7 days
-   before a season starts, [vci-season="name"] shows it and [vci-season="qualifier"] reads
-   "Begins December 1"; otherwise the current season shows and the qualifier is removed.
-   Event lists are not affected. Runs before script-draw so the write-on draws the right word. */
+/* Season wordmark: [vci-season="name"] and [vci-season="qualifier"] from CMS [vci-season="item"]s; shows next season 7 days early. Must run before script-draw. */
 (function () {
   var names = document.querySelectorAll('[vci-season="name"]');
   if (!names.length) return;

@@ -33,10 +33,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
 })();
 
 /* ---- src/reveal-early.js ---- */
-/* Head: holds reveal targets invisible from before the first paint, so content already on screen
-   at load can play its entrance (reveal.js, footer) instead of flashing in and then animating.
-   Same selectors and opt-outs as reveal.js: keep the two in sync. If the footer script never runs,
-   everything is shown again on DOMContentLoaded + 2.5s or on load, whichever comes first. */
+/* Head: holds reveal targets at opacity 0 before first paint; keep selectors and opt-outs in sync with reveal.js. Fallback release 2.5s after DOMContentLoaded or on load. */
 (function () {
   if (!window.IntersectionObserver || !Element.prototype.animate || !window.MutationObserver) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -76,16 +73,8 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
 })();
 
 /* ---- src/list-filter-early.js ---- */
-/* Head: a Finsweet list opened with a filter in the URL (e.g. the nav's /media?type_equal=["Sermon"]).
-   Finsweet only filters after it has fetched every page of the list, so on its own the page first shows
-   every item, then strips the ones that don't match.
-   - Equals filters (field_equal=[...]): while the page is parsed, items on the first page whose
-     [fs-list-field="field"] value isn't in the list are hidden, so the right items show straight away;
-     Finsweet then fills in the rest. Anything else (search text, ranges): the whole list is held
-     invisible until Finsweet has rendered it filtered.
-   - [vci-list="loading"] (built in Webflow, hidden by default) gets .is-active until Finsweet is done.
-   Done = every page loaded and the next render, or 400ms after loading. Safety: 2.5s after page load.
-   No filter in the URL: nothing happens. */
+/* Head: hides non-matching items of a Finsweet list as they parse when the URL has a filter (field_equal=[...]);
+   other filters hold the list invisible until Finsweet renders. Toggles .is-active on [vci-list="loading"]. */
 (function () {
   if (!window.MutationObserver) return;
   var params = new URLSearchParams(location.search), equals = {}, other = false;
@@ -101,7 +90,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
   if (!fields.length && !other) return;
 
   var list = null, hidden = [], loaders = [], done = false;
-  // true / false, or null while an item's field values haven't been parsed yet.
+  // true / false, or null while field values haven't parsed yet.
   function matches(item) {
     var known = true;
     var ok = fields.every(function (f) {
@@ -119,9 +108,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
     item.__fsChecked = true;
     if (!m) { item.style.display = 'none'; hidden.push(item); }
   }
-  // Items hidden here get their style back only once Finsweet has taken them out of the list (that is
-  // Finsweet applying the filter), so they can never flash; if the filter is later cleared, Finsweet
-  // puts them back clean. When the last one has gone, the list is filtered: done.
+  // Restore display only once Finsweet removes the item, so it never flashes; last one gone = done.
   var watch = null;
   function watchList() {
     if (watch || !list || other) return;
@@ -146,7 +133,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
   var mo = new MutationObserver(function (records) {
     records.forEach(function (r) {
       Array.prototype.forEach.call(r.addedNodes, function (n) {
-        if (n.nodeType === 3) { // a field's text arriving after the field element
+        if (n.nodeType === 3) { // text arriving after its field element
           if (list && !other && n.parentElement && list.contains(n.parentElement)) check(n.parentElement.closest('[fs-list-element="list"] > *'));
           return;
         }
@@ -164,7 +151,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
   });
   mo.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', function () {
-    if (list) { Array.prototype.forEach.call(list.children, check); watchList(); } // anything still undecided
+    if (list) { Array.prototype.forEach.call(list.children, check); watchList(); } // undecided items
   });
 
   window.FinsweetAttributes = window.FinsweetAttributes || [];
@@ -172,8 +159,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
     (lists || []).forEach(function (l) {
       if (!l.addHook) return release();
       var ready = false;
-      // Search-text and other filters: show once rendered after loading. Equals filters with items
-      // hidden here finish in watchList() instead; with none hidden, this ends them too.
+      // Equals filters with hidden items finish in watchList() instead.
       l.addHook('render', function (items) {
         if (ready && (other || !hidden.length)) requestAnimationFrame(release);
         return items;
@@ -189,13 +175,8 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
 })();
 
 /* ---- src/media-view.js ---- */
-/* Head: grid / list switch for a card list (/media, /articles: any page with [vci-view] buttons above a Finsweet
-   list). The buttons [vci-view="grid"] and [vci-view="list"] are built in Webflow (list-view_*); the choice is kept
-   in the pw_media_view cookie for a year and shared by every list page.
-   List view = the combo is-list on the Finsweet list ([fs-list-element="list"]) and on each card's
-   .content_card and .content_card-thumbnail, all styled in the style panel. Runs in the head so a
-   remembered list view is applied while the page is parsed (no grid flash), and keeps applying it to
-   cards Finsweet adds later (infinite load, filtering). */
+/* Head script: grid/list switch ([vci-view="grid"|"list"] buttons) for a Finsweet list; choice kept in the pw_media_view cookie.
+   Runs in the head so a saved list view applies while parsing (no grid flash) and to cards added later. */
 (function () {
   if (!window.MutationObserver) return;
   var KEY = 'pw_media_view';
@@ -220,8 +201,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
     });
   }
 
-  // While parsing: find the list (the toggle sits above it, so a page without one is skipped) and mark
-  // cards as they arrive.
+    // While parsing: find the list and mark cards as they arrive.
   var mo = new MutationObserver(function (records) {
     records.forEach(function (r) {
       Array.prototype.forEach.call(r.addedNodes, function (n) {
@@ -242,7 +222,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
       if (!list || !document.querySelector('[vci-view]')) return;
     }
     apply();
-    // Cards added later (infinite load, filters re-rendering).
+        // Cards added later (infinite load, filters).
     new MutationObserver(function (records) {
       if (view !== 'list') return;
       records.forEach(function (r) { Array.prototype.forEach.call(r.addedNodes, mark); });
@@ -258,10 +238,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
     });
   });
 
-  // Switching animates: every card on screen moves and resizes from its grid spot to its row (or back), its
-  // thumbnail morphing on its own so the photo never stretches, while the text crossfades. Uses the browser's
-  // view transitions; without them (or under reduced motion) the switch is instant. The toggle stays where it was
-  // on screen, so the page doesn't jump when the list gets shorter or taller.
+    // Animated with view transitions; instant without them or under reduced motion. The toggle keeps its screen position.
   var EASE = 'cubic-bezier(.2,.7,.2,1)', DURATION = 420, MAX = 40;
   function swap(next, anchor) {
     var top = anchor.getBoundingClientRect().top;
@@ -294,15 +271,13 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
       root.getAnimations({ subtree: true }).forEach(function (a) {
         var pe = a.effect && a.effect.pseudoElement;
         if (!pe || pe.indexOf('::view-transition') !== 0) return;
-        // The rest of the page (the root snapshot) switches at once: the site's page-transition fade on root
-        // (head code) would otherwise fade the whole page out and back in, flashing the background.
+            // Cancel the root snapshot: the head code's page-transition fade would flash the background.
         if (pe.indexOf('(root)') > -1) a.cancel();
         else a.effect.updateTiming({ duration: DURATION, easing: EASE });
       });
       var gone = { opacity: 0 };
       root.animate([gone, gone], { duration: DURATION, pseudoElement: '::view-transition-old(root)' });
-      // Cards: keep the old and new snapshots at their natural size, pinned top-left, so text slides instead of
-      // squashing; thumbnails fill their box (the photo is cropped the same way in both views).
+            // Pin snapshots top-left at natural size so text slides; thumbnails fill (same crop in both views).
       for (var i = 0; i < named.length / 2; i++) {
         ['old', 'new'].forEach(function (k) {
           var pin = { height: '100%', width: 'auto', objectFit: 'none', objectPosition: 'left top' };

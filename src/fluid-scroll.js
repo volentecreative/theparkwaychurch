@@ -1,7 +1,4 @@
-/* Fluid Functionalism scrollbar for [vci-scroll="area"]: a thin thumb ([vci-scroll="thumb"] in the sibling
-   [vci-scroll="track"]) that rests narrow and faint, widens on hover (.is-hover) and darkens while dragged
-   (.is-dragging). Looks are in the Designer; .is-custom-scroll hides the native bar and .is-scrollable shows the
-   track. Touch screens and no-script keep native scrolling. */
+/* Custom scrollbar for [vci-scroll="area"] (thumb/track via [vci-scroll]); states .is-hover, .is-dragging, .is-scrollable, .is-custom-scroll. Skipped on touch. */
 (function () {
   if (matchMedia('(pointer: coarse)').matches) return;
   Array.prototype.forEach.call(document.querySelectorAll('[vci-scroll="area"]'), function (area) {
@@ -22,14 +19,14 @@
     }
 
     area.addEventListener('scroll', update, { passive: true });
-    if (window.ResizeObserver) new ResizeObserver(update).observe(area); // also fires when the dropdown opens
+    if (window.ResizeObserver) new ResizeObserver(update).observe(area); // fires when a dropdown opens
     track.addEventListener('pointerenter', function () { thumb.classList.add('is-hover'); });
     track.addEventListener('pointerleave', function () { if (!drag) thumb.classList.remove('is-hover'); });
     track.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       var r = thumb.getBoundingClientRect();
       var ratio = (area.scrollHeight - area.clientHeight) / (track.clientHeight - r.height);
-      if (e.target !== thumb) area.scrollTop += (e.clientY - (r.top + r.height / 2)) * ratio; // jump the thumb to the click
+      if (e.target !== thumb) area.scrollTop += (e.clientY - (r.top + r.height / 2)) * ratio; // jump to click
       drag = { y: e.clientY, top: area.scrollTop, ratio: ratio };
       track.setPointerCapture(e.pointerId);
       thumb.classList.add('is-dragging');

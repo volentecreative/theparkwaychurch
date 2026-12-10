@@ -1,14 +1,5 @@
-/* Church calendar. One Events Collection List is the source for everything:
-   - every item with vci-event-start (+ vci-event-end): hidden once ended; its [vci-event="month"] /
-     [vci-event="day"] date tile is filled; its [vci-event="details"] is removed when the body is empty.
-   - [vci-event="link"][vci-event-slug] (the event_card Small variant) links to /events#slug, the
-     event's card in the full list (each item's id is its slug).
-   - landing on /events#slug outlines that card for a moment (.is-highlighted).
-   - [vci-calendar="upcoming"] list: shows only the next vci-calendar-limit events.
-   - [vci-calendar="featured"]: hidden when none of its events are left.
-   - .ics links become webcal:// so calendar apps subscribe.
-   - Google Calendar subscribe links hand Apple devices the feed instead.
-   - [vci-calendar="component"]: the /events upcoming list and its empty message. */
+/* Church calendar from one Events collection list: [vci-event-start/-end] items, [vci-event="month|day|details|link"] parts,
+   [vci-calendar="upcoming|featured|component|empty"] blocks, .ics webcal links and the /events#slug highlight. */
 (function () {
   var MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   function key(y, m, d) { return y * 10000 + (m + 1) * 100 + d; }
@@ -31,7 +22,6 @@
 
   var now = new Date(), today = dkey(now);
 
-  // Every event, wherever it is listed.
   var events = all(document, '[vci-event-start]').map(function (el) {
     var start = parse(el.getAttribute('vci-event-start'));
     var end = Math.max(start, parse(el.getAttribute('vci-event-end')) || start);
@@ -59,13 +49,12 @@
   all(document, '[vci-calendar="featured"]').forEach(function (block) {
     if (!all(block, '[vci-event-start]').some(function (el) { return el.style.display !== 'none'; })) block.style.display = 'none';
   });
-  all(document, 'a[href*=".ics"]').forEach(function (a) { // the feed itself, not a link that carries it (Google's cid=)
+  all(document, 'a[href*=".ics"]').forEach(function (a) { // only the feed itself, not links carrying it (Google cid=)
     var href = a.getAttribute('href');
     if (/^https?:\/\/[^?#]*\.ics(?:[?#]|$)/i.test(href)) a.setAttribute('href', href.replace(/^https?:/i, 'webcal:'));
   });
 
-  // "Add to your calendar" points at Google Calendar's subscribe page (works anywhere, no script needed). Apple
-  // devices get the feed itself instead, so Apple Calendar subscribes: iPhone, iPad, and Safari on a Mac.
+  // Apple devices get the webcal feed instead of Google's subscribe page (iPhone, iPad, Safari on Mac).
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var macSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
@@ -76,7 +65,7 @@
     a.removeAttribute('target');
   });
 
-  // /events#slug (from a Small card): outline that event's card once it has scrolled into view.
+  // /events#slug: outline that event's card
   function landOn() {
     var id = decodeURIComponent(location.hash.slice(1));
     var target = id && document.getElementById(id);
@@ -90,7 +79,6 @@
   landOn();
   window.addEventListener('hashchange', landOn);
 
-  // [vci-calendar="component"]: the full upcoming list; [vci-calendar="empty"] shows when nothing is left.
   var comp = q(document, 'component');
   if (!comp) return;
   var empty = q(comp, 'empty');

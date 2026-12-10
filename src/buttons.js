@@ -1,7 +1,7 @@
-/* Button component: draws the arch pill shape and the nav pill, tertiary underline slide. */
+/* .button: arch-pill SVG shape, nav pill outline, tertiary underline slide. */
 (function () {
   var DUR = 700, K = 0.5523, STEP = 12;
-  /* Underline slide: each line takes SDUR ms, the incoming one starts SLAG ms after the outgoing. */
+  // ms; the incoming underline starts SLAG after the outgoing one
   var SDUR = 450, SLAG = 140, SEASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ease = function (t) { t = Math.min(1, t); return 1 - Math.exp(-10.5 * t) * (1 + 10.5 * t); };
@@ -23,10 +23,7 @@
       ' C' + (32 - k) + ' ' + (64 - i) + ' ' + i + ' ' + (32 + k) + ' ' + i + ' 32' +
       ' C' + i + ' ' + (32 - k) + ' ' + (32 - k) + ' ' + i + ' 32 ' + i + ' Z';
   }
-  /* The look is authored in Webflow, not here: .button_type carries the shine as a top-to-bottom
-     background-image gradient and the depth as a box-shadow, so the Designer shows the finished
-     button. Once the SVG takes over (is-ready clears both), these mirror those exact values onto it:
-     a gradient path that follows the arch, and the shadow as drop-shadow filters on the SVG. */
+  // Look is authored in Webflow; once is-ready clears it, mirror the shine gradient and shadow onto the SVG
   function splitTop(s) { // split on commas that are not inside parentheses
     var out = [], depth = 0, cur = '';
     for (var i = 0; i < s.length; i++) {
@@ -78,8 +75,7 @@
     svg.appendChild(p);
     return p;
   }
-  /* Tertiary: animate the two Webflow-built lines. `on` is visible, `off` waits off the left edge
-     (.button_underline overflow hides it). After a slide they swap roles. */
+  // Tertiary: slide the two Webflow lines; `off` waits off the left edge, roles swap after
   function setupUnderline(link, under) {
     var lines = under.querySelectorAll('.button_underline-line');
     if (lines.length < 2) return;
@@ -110,22 +106,19 @@
     var path = link.querySelector('.button_path');
     if (!box || link.__arch) return;
     link.__arch = true;
-    /* Tertiary: its own native underline, no SVG. */
     var under = box.querySelector('.button_underline');
     if (under && getComputedStyle(under).display !== 'none') return setupUnderline(link, under);
     if (!svg || !path) return;
 
-    /* Which variant? Read from the native styling before switching to SVG rendering:
-       transparent = Secondary (outline), else Primary. */
+    // transparent = secondary (outline), else primary; read before switching to SVG
     var cs = getComputedStyle(box);
     var kind = transparent(cs.backgroundColor) ? 'outline' : 'fill';
     var inset = kind === 'outline' ? 1 : 0;
-    /* Read the Webflow-authored shine and shadow now: is-ready clears them from the box. */
+    // read shine/shadow now: is-ready clears them
     var stops = kind === 'fill' ? gradientStops(cs.backgroundImage) : null;
     var shadow = kind === 'fill' ? dropShadows(cs.boxShadow) : '';
     box.classList.add('is-ready'); svg.classList.add('is-ready');
-    /* Filled buttons: a second path with the same outline carries the gradient (a CSS gradient on the
-       box could not follow the arch), and the box-shadow moves to the SVG as drop-shadow filters. */
+    // fill: second path carries the gradient (CSS can't follow the arch); shadow becomes drop-shadow filters
     var shine = null;
     if (kind === 'fill') {
       svg.classList.add('is-fill');
@@ -133,8 +126,7 @@
       if (shadow) svg.style.filter = shadow;
     }
 
-    /* Header pill: when this button sits at the right end of .nav_pill, the pill outline is drawn
-       from the same arch geometry so its edge keeps an even offset from the button on hover. */
+    // header pill outline uses the same arch geometry so its hover offset stays even
     var pill = link.closest('.nav_pill'), pSvg = pill && pill.querySelector('.nav_pill-shape');
     var pPath = pSvg && kind === 'fill' ? pSvg.querySelectorAll('path') : null, PW = 0, PI = 0, follow = false;
     if (pPath && pPath.length) { pill.classList.add('is-ready'); pSvg.classList.add('is-ready'); } else pPath = null;

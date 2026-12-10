@@ -1,5 +1,4 @@
-/* [vci-date="short"]: shortens a card date. Within 12 months of today it's "Nov 18"; further out it keeps the year,
-   "Nov 18, 2024". Reads whatever Webflow printed ("November 18, 2026", "Nov 18, 2026"...); no script: the full date. */
+/* [vci-date="short"]: "Nov 18" within 12 months of today, else "Nov 18, 2024". No script: full date. */
 (function () {
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var now = new Date();

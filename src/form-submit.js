@@ -14,7 +14,7 @@
     link.addEventListener('click', submit);
     link.addEventListener('keydown', function (e) { if (e.key === ' ') submit(e); });
 
-    // Mirror Webflow's "Sending…" text onto the component's label.
+    // mirror Webflow's "Sending…" text
     var label = null, original = '';
     (function find(el) {
       for (var i = 0; i < el.children.length && !label; i++) find(el.children[i]);
@@ -25,7 +25,7 @@
     form.addEventListener('submit', function () {
       label.textContent = native.getAttribute('data-wait') || original;
     });
-    // Back to the normal label if Webflow shows its error message (on success the form hides).
+    // restore label on Webflow's error message
     var fail = form.parentElement && form.parentElement.querySelector('.w-form-fail');
     if (fail) new MutationObserver(function () {
       if (getComputedStyle(fail).display !== 'none') label.textContent = original;

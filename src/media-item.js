@@ -1,4 +1,4 @@
-/* Media item page [vci-media="component"]: Watch/Listen switch, breadcrumb + "View series" links into the /media filters, numbered series list with the current item marked. Drops whatever has no data. */
+/* Media item page [vci-media="component"]: Watch/Listen switch, /media filter links, numbered series list; removes empty parts. */
 (function () {
   var root = document.querySelector('[vci-media="component"]');
   if (!root) return;
@@ -6,8 +6,7 @@
   function empty(el) { return !el || !el.textContent.trim() || el.classList.contains('w-dyn-bind-empty'); }
   function filter(field, value) { return '/media?' + field + '_equal=' + encodeURIComponent(JSON.stringify([value])); }
 
-  // Watch / Listen
-  // [vci-media="listen"] is the audio player (audio-player.js) with the <audio> inside it, or a bare <audio>.
+  // [vci-media="listen"] wraps <audio> (audio-player.js), or is a bare <audio>
   var watch = q('watch'), audio = q('listen'), mode = q('mode');
   var audioEl = audio && (audio.tagName === 'AUDIO' ? audio : audio.querySelector('audio'));
   var video = watch && watch.querySelector('.w-video, iframe');
@@ -32,14 +31,13 @@
       else { audioEl.pause(); if (!frame.getAttribute('src')) frame.setAttribute('src', src); }
     };
     set('watch');
-    mode.classList.add('is-ready'); // hidden in the Designer until this runs; without it video and audio both show
+    mode.classList.add('is-ready'); // Designer hides it until this runs, else video and audio both show
     mode.addEventListener('click', function (e) {
       var b = e.target.closest('[vci-media-mode]');
       if (b) set(b.getAttribute('vci-media-mode'));
     });
   }
 
-  // Breadcrumb + series links
   var type = q('crumb-type'), series = q('crumb-series');
   var name = empty(series) ? '' : series.textContent.trim();
   [[type, 'type'], [series, 'series']].forEach(function (c) {
@@ -49,21 +47,20 @@
   var more = q('series-link');
   if (more && name) more.setAttribute('href', filter('series', name));
 
-  // Meta line "passage · date": drop empty parts and the dot next to them (classes have no passage).
+  // Drop empty meta parts and the adjacent dot (classes have no passage)
   Array.prototype.forEach.call(root.querySelectorAll('.content_card-meta > .w-dyn-bind-empty'), function (el) {
     var dot = el.nextElementSibling || el.previousElementSibling;
     if (dot && dot.textContent.trim() === '·') dot.remove();
     el.remove();
   });
 
-  // Speaker
   var speaker = q('speaker');
   if (speaker) {
     if (empty(speaker.querySelector('.media-item_speaker-name'))) speaker.remove();
     else Array.prototype.forEach.call(speaker.querySelectorAll('img.w-dyn-bind-empty, .w-dyn-bind-empty'), function (e) { e.remove(); });
   }
 
-  // Series list: newest first, numbered oldest = 1, current item marked and scrolled into view.
+  // List is newest first; oldest is 01
   var list = q('series-list'), aside = q('aside');
   var items = list ? list.querySelectorAll('.w-dyn-item') : [];
   if (!name || items.length < 2) { if (aside) aside.remove(); root.classList.add('is-single'); return; }

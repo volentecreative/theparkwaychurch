@@ -1,13 +1,8 @@
-/* Parallax: [vci-parallax="true"] (bound to a component's Parallax prop) (Webflow writes "True"/"False", so the match ignores case) holds a photo that drifts down
-   slower than the page as its section scrolls away. The room for the drift is built in Webflow: the
-   image is taller than its frame and starts shifted up (home-hero_image: height 115%, top -15%), so
-   RATE must stay at or under that 15%. vci-parallax-rate overrides it (0–1). Off under reduced motion, and
-   on phones (767px and down), where scroll-linked transforms judder; there the image's small-breakpoint
-   styles drop the extra room (top 0, height 100%), so nothing is cropped for a drift that never happens. */
+/* Parallax drift for media in [vci-parallax="true"] (case-insensitive); [vci-parallax-rate] overrides RATE. Off for reduced motion and phones. */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var RATE = 0.15;
-  // Looked up on every frame: depth-parallax.js may swap the <img> for <img-auto-parallax> after load.
+  var RATE = 0.15; // must stay <= the 15% of extra image height built in Webflow
+  // looked up per frame: depth-parallax.js may swap <img> for <img-auto-parallax>
   var MEDIA = 'img-auto-parallax, img, picture, video';
   function media(it) { return it.el.querySelector(MEDIA); }
   var items = Array.prototype.map.call(document.querySelectorAll('[vci-parallax="true" i]'), function (el) {
@@ -24,7 +19,7 @@
     var vh = innerHeight;
     items.forEach(function (it) {
       var r = it.el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return; // off screen: leave it where it is
+      if (r.bottom < 0 || r.top > vh) return; // off screen
       var y = Math.min(Math.max(-r.top, 0), r.height) * it.rate;
       var m = media(it); if (m) m.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
     });

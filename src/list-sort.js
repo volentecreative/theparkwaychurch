@@ -1,8 +1,4 @@
-/* Sort dropdown for a Finsweet list: [vci-sort="dropdown"] is a Webflow dropdown styled like the filter dropdowns
-   (so it opens below the toggle, unlike a native select), holding radio options [vci-sort="option"] and a toggle
-   label [vci-sort="label"]. Finsweet still sorts from the hidden select[fs-list-element="sort-trigger"] in the same
-   form: option n picks the select's option n. A sort in the URL (sort_date=asc) is shown on load.
-   Choosing with the mouse closes the dropdown; arrow keys move through the options and leave it open. */
+/* Sort dropdown for a Finsweet list: [vci-sort="dropdown"] drives the hidden select[fs-list-element="sort-trigger"] (option n = select option n). */
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll('[vci-sort="dropdown"]'), function (dd) {
     var scope = dd.closest('[fs-list-element="filters"]') || document;
@@ -16,7 +12,7 @@
       var l = radio.closest('label');
       return l ? l.textContent.trim() : '';
     }
-    function show() { // the select's current value → checked radio + toggle label
+    function show() { // select value -> checked radio + label
       var i = select.selectedIndex < 0 ? 0 : select.selectedIndex;
       var r = radios[i] || radios[0];
       r.checked = true;
@@ -40,8 +36,7 @@
       });
     });
     select.addEventListener('change', show);
-    // A sort in the URL (sort_date=asc): Finsweet applies it but leaves the select alone, so match the select
-    // option "date-asc" to it here (without a change event: the list is already sorted that way).
+    // URL sort (sort_date=asc): Finsweet leaves the select alone; set it quietly (no change event)
     new URLSearchParams(location.search).forEach(function (dir, key) {
       var m = key.match(/^sort_(.+)$/);
       if (!m) return;

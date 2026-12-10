@@ -1,11 +1,4 @@
-/* Light form validation on top of the browser's own (the Send button submits through requestSubmit,
-   so these messages show in the native bubble):
-   - email: needs name@domain.tld (the browser alone accepts "a@b").
-   - tel: typing is limited to digits and phone punctuation; needs 10-15 digits; a plain 10-digit
-     number is tidied to (555) 123-4567 on blur.
-   - required fields can't be only spaces.
-   The field's .input_field gets .is-invalid (styled in Webflow) once it has been left or a submit
-   was tried, and loses it as soon as the value is fine. */
+/* Form validation: email/tel checks and trimmed-required on form inputs; marks .input_field with .is-invalid. */
 (function () {
   var EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i;
 
@@ -19,8 +12,7 @@
     }
     if (input.required && !v && input.value) msg = 'Please fill out this field.';
     input.setCustomValidity(msg);
-    // validity.valid, not checkValidity(): that fires an 'invalid' event, which would mark empty
-    // required fields red on page load.
+    // not checkValidity(): its 'invalid' event would mark empty required fields red on load
     return input.validity.valid;
   }
   function mark(input, on) {

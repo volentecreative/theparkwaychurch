@@ -1,19 +1,6 @@
-/* Depth parallax: [vci-depth="true"] (Webflow writes "True"/"False", so the match ignores case) on the
-   wrapper of a photo swaps the photo for antfu's <img-auto-parallax> (MIT,
-   https://github.com/antfu/img-auto-parallax), which shifts precomputed depth layers as the pointer moves
-   over that photo. Used on the /about/history timeline (wrappers bound to the History collection's
-   "Image depth map" / "Image 2 depth map" fields). Attributes on the same wrapper:
-     vci-depth-map        URL of the photo's grayscale depth PNG (near = bright). Required: without it the
-                          photo stays plain, so visitors never download the ~48 MB in-browser depth model.
-                          Make one with `npx img-auto-parallax-build precompute photo.jpg` (about 1 s).
-     vci-depth-intensity  1-10 (default 3), mapped to the library's strength 0.01-0.10.
-     vci-depth-focus      true: keep what's under the pointer sharp and blur the rest by depth (off by default).
-     vci-depth-focus-x/-y Resting focus point, in % of the photo (default 50/50), read from the depth map.
-   Desktop only (hover + fine pointer), off under reduced motion and without WebGPU, where nothing is
-   downloaded and the plain photo stays. The library loads from jsDelivr after the page has loaded, and each
-   photo starts only as it nears the viewport. The pointer is tracked on the window and tested against each
-   photo's box, so text laid over a photo doesn't interrupt it. The new element takes over the photo's
-   classes, so size, crop and the scroll drift in parallax.js carry over unchanged. */
+/* Swaps the photo in [vci-depth="true"] wrappers (Webflow writes "True") for antfu's <img-auto-parallax>, driven by a precomputed
+   depth map (vci-depth-map, required; also vci-depth-intensity, vci-depth-focus[-x/-y]). Desktop pointer + WebGPU only.
+   Make a depth map: npx img-auto-parallax-build precompute photo.jpg */
 (function () {
   if (!('gpu' in navigator) || !window.isSecureContext) return;
   if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -76,7 +63,6 @@
     live.push({ el: el, on: false });
   }
 
-  // Resting focus: sample the depth map around the focus point and hand that depth to focus-depth.
   function focusAt(wrap, el) {
     var fx = pct(wrap.getAttribute('vci-depth-focus-x')), fy = pct(wrap.getAttribute('vci-depth-focus-y'));
     var map = new Image();

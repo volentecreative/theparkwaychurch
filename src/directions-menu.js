@@ -1,12 +1,5 @@
-/* Directions: the footer component holds one Webflow-built narthex drawer, [vci-modal="drawer"][vci-modal-key="directions"]
-   (Google Maps / Apple Maps buttons). Any button whose "Open Modal" prop is "directions" is its trigger
-   ([vci-modal="open"][vci-modal-key="directions"]).
-   Phones (767px and down): narthex modal runs it as a real bottom sheet (scrim, swipe down to dismiss, focus trap,
-   scroll lock); this file stays out of the way.
-   768px and up: the drawer's vci-modal-inline makes narthex leave it alone, and this file shows it as a small menu
-   centred right below the button (above it if there's no room), following it while the page scrolls. .is-open shows
-   it there (style panel); click outside, Esc, or the button again closes it.
-   No script: the button's own Google Maps link still works. */
+/* Directions drawer [vci-modal="drawer"][vci-modal-key="directions"], opened by [vci-modal="open"][vci-modal-key="directions"].
+   768px+: a menu under the button (vci-modal-inline keeps narthex out); phones are narthex's bottom sheet. */
 (function () {
   var host = document.querySelector('[vci-modal="drawer"][vci-modal-key="directions"]');
   if (!host) return;

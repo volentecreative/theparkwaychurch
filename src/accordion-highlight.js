@@ -31,7 +31,7 @@
       hl.classList.add('is-active');
     }
     function enter(t) { clearTimeout(leaveTimer); over = t; update(); }
-    // Leaving waits a beat, so moving straight onto the next question glides instead of re-fading.
+    // wait a beat so moving to the next row glides instead of re-fading
     function leave(t) {
       if (over !== t) return;
       clearTimeout(leaveTimer);
@@ -48,12 +48,8 @@
       });
       t.addEventListener('focusout', function () { leave(t); });
     });
-    // An answer opening or closing changes the lit row's height (and moves the rows below). While
-    // it does, the highlight tracks the row frame by frame with its own glide switched off
-    // (is-instant), so it moves with the accordion's own speed and curve instead of chasing it on
-    // a different one. Once the row has held still for a few frames, gliding comes back.
-    // If the pointer moves to another question meanwhile, the highlight glides there instead of
-    // snapping, and keeps gliding after it while the rows are still shifting.
+    // While an answer opens/closes, track the row per frame with the glide off (is-instant) to match the accordion's own curve.
+    // Glide returns once the row holds still for a few frames.
     var raf = 0;
     function glideBack() { if (!(reduce && reduce.matches)) hl.classList.remove('is-instant'); }
     function follow() {

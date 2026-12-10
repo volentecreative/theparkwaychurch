@@ -1,17 +1,17 @@
-/* Nav dropdowns drawn as part of the pill (one shape), sliding between tabs with a gliding link highlight and a safe triangle.
-   Only adds to the stock Webflow dropdown; .is-connected / .is-open / .is-instant / .is-glide carry the styles. */
+/* Nav dropdowns drawn as part of the pill, sliding between tabs with a gliding highlight and safe triangle.
+   Classes .is-connected / .is-open / .is-instant / .is-glide carry the styles. */
 (function () {
   'use strict';
 
-  var SLIDE = 0.22; // seconds for the panel to settle on a new dropdown
-  var OPEN_IN = 280; // ms, links easing in on a fresh open
-  var DRIFT_MS = 220; // ms, new links finishing their drift after a switch
+  var SLIDE = 0.22; // seconds
+  var OPEN_IN = 280; // ms
+  var DRIFT_MS = 220; // ms
   var EASE = 'cubic-bezier(.2,.7,.2,1)';
-  var SAFE_REST = 120; // ms resting on a tab inside the safe triangle before it switches anyway
-  var SAFE_SLOPE = 0.35; // how steeply down (dy/dx) the pointer must be moving to count as aiming at the panel
-  var SAFE_PAD = 12; // px the safe triangle's base overhangs the panel on each side
+  var SAFE_REST = 120; // ms
+  var SAFE_SLOPE = 0.35; // min dy/dx to count as aiming at the panel
+  var SAFE_PAD = 12; // px
 
-  // The pill's SVG is sized and drawn by buttons.js, which may not have run yet.
+  // buttons.js draws the SVG and may not have run yet
   function shapeOf(pill) {
     var svg = pill.querySelector('.nav_pill-shape');
     return svg && svg.viewBox && svg.querySelector('.nav_pill-fill') ? svg : null;
@@ -20,20 +20,16 @@
   function init(pill) {
     var svg = shapeOf(pill);
     var lists = Array.prototype.slice.call(pill.querySelectorAll('.nav_dropdown-list'));
-    // Anything missing: leave the stock dropdowns alone.
     if (!svg || !lists.length) return;
-    // Mouse-driven extras (gliding highlight, safe triangle) need pointer events.
     var hasPointer = !!window.PointerEvent;
 
-    var TRAVEL = 16; // px the links drift when switching
-    var CROSSFADE = 110; // ms old and new links crossfade
+    var TRAVEL = 16; // px
+    var CROSSFADE = 110; // ms
 
     var icons = lists.map(function (l) {
       return l.parentElement.querySelector('.nav_dropdown-icon');
     });
-    // Each list's own top padding from the style panel, before the bridge (see measure) is added
-    // to it. Read fresh every time, so a padding set on the is-connected combo takes effect (the
-    // floating no-JS card keeps the base class padding).
+    // Style-panel top padding, read fresh each time, before the bridge (see measure) is added.
     function ownPad(l) {
       var inline = l.style.paddingTop;
       l.style.paddingTop = '';
@@ -51,9 +47,9 @@
     var tgt = { x0: 0, x1: 0, h: 0 };
     var raf = 0;
     var last = 0;
-    var active = null; // list the panel belongs to
+    var active = null; // list owning the panel
     var prev = null; // list being left during a switch
-    var switching = false; // true while the panel is still travelling to a new tab
+    var switching = false; // panel still travelling
     var sig = '';
     var radius = 20;
     var running = []; // link animations in flight
@@ -62,40 +58,30 @@
     var hovered = null; // list whose dropdown the pointer is on
     var pending = null; // list waiting to take over (safe triangle)
     var pendingTimer = 0;
-    var booting = true; // first pass: adopt whatever is already open without animating
+    var booting = true; // first pass: adopt open state, no animation
     var pt = null; // pointer now
     var anchor = null; // pointer a few px ago
-    var apex = null; // pointer a few px before that: the safe triangle's tip
+    var apex = null; // older still: safe triangle tip
 
     function isOpen(l) {
       return l.classList.contains('w--open');
     }
 
-    // Only write a class when it changes. classList writes notify the observer
-    // even when nothing changed, which would loop forever.
+    // Write only on change: no-op classList writes still fire the observer (infinite loop).
     function setClass(el, name, on) {
       if (el && el.classList.contains(name) !== on) el.classList.toggle(name, on);
     }
 
-    // The dropdown only connects where the list is a floating panel under the
-    // pill. In the collapsed (tablet/mobile) menu it is in-flow: stay stock.
+    // Collapsed (tablet/mobile) menu is in-flow: stay stock.
     function enabled() {
       return getComputedStyle(lists[0]).position === 'absolute';
     }
 
     // ---- fluid hover -------------------------------------------------------
-    // One highlight per dropdown, shared by its tab and its links: it sits on the tab while the
-    // pointer is there, glides down into the links and back up, and fades out when the pointer
-    // leaves that dropdown. Each dropdown has its own, so moving to another tab fades that tab's
-    // highlight in rather than dragging one across. All of its look is the .nav_dropdown-highlight
-    // element and classes in Webflow; this only sizes, places and toggles it:
-    //   .nav_dropdown-highlight.is-active   shown
-    //   .nav_dropdown-highlight.is-instant  jump without gliding (a fresh entry fades in where it is)
-    //   .nav_dropdown-link.is-glide         link's own hover background off while the highlight runs
-    // The element is authored inside its list, but the list stacks above the tab and would wash
-    // over the tab's label, so on desktop the script moves it into .nav_links, behind the tabs
-    // and the (transparent, connected) links, where .nav_links-highlight already lives.
-    // No highlight element in a list: that list keeps its links' and tab's native :hover.
+    // One highlight per dropdown, shared by its tab and links; look lives in .nav_dropdown-highlight in Webflow.
+    //   .is-active shown; .is-instant jumps without gliding; .nav_dropdown-link.is-glide drops link's own hover bg
+    // Moved into .nav_links (behind tabs) on desktop, else the list would cover the tab label.
+    // No highlight element: native :hover stays.
     function fluidHover(list) {
       var hl = list.querySelector('.nav_dropdown-highlight');
       var bar = pill.querySelector('.nav_links');
@@ -113,8 +99,7 @@
         return Array.prototype.slice.call(list.querySelectorAll('.nav_dropdown-link'));
       }
 
-      // Box of the target in .nav_links' own coordinates. The tab is sized like a link's hover:
-      // its label plus the links' padding, read live so the two always match.
+      // Target box in .nav_links coordinates; tab = label + links' padding.
       function box(target) {
         var b = bar.getBoundingClientRect();
         if (target !== tab) {
@@ -151,13 +136,13 @@
           setClass(hl, 'is-active', false);
           return;
         }
-        // A fresh entry fades in where it lands; after that it travels, tab and links alike.
+        // fresh entry fades in; after that it travels
         setClass(hl, 'is-instant', fresh || reduce.matches);
         place(target);
         setClass(hl, 'is-active', true);
       }
 
-      // Leaving waits a beat, so crossing a gap inside the dropdown never blinks.
+      // delay so crossing a gap doesn't blink
       function hide() {
         clearTimeout(leaveTimer);
         leaveTimer = setTimeout(function () {
@@ -165,7 +150,7 @@
         }, 60);
       }
 
-      // Nearest link down the list, so the padding and gaps never go dark.
+      // nearest link, so gaps stay lit
       function nearest(y) {
         var best = null;
         var bestDist = Infinity;
@@ -185,7 +170,7 @@
       });
       list.addEventListener('pointermove', function (e) {
         if (!engaged || e.pointerType !== 'mouse' || list !== active) return;
-        // The bridge strip above the panel still belongs to the tab.
+        // bridge strip belongs to the tab
         show(e.clientY < pill.getBoundingClientRect().bottom ? tab : nearest(e.clientY));
       });
       dd.addEventListener('pointerleave', function () {
@@ -208,12 +193,11 @@
           clearTimeout(leaveTimer);
           show(null);
         },
-        // Re-measure where it stands (resize, fonts, the panel settling) without re-fading.
+        // re-measure without re-fading
         refresh: function () {
           if (lit) place(lit);
         },
-        // Engaged: the highlight replaces the links' own hover background.
-        // Disengaged (mobile menu): the links' native :hover is back in charge.
+        // Engaged replaces links' hover bg; mobile menu uses native :hover.
         engage: function (on) {
           if (on === engaged) return;
           engaged = on;
@@ -226,21 +210,16 @@
     }
 
     // ---- tab highlight -----------------------------------------------------
-    // A gliding highlight behind the top-level tabs. All of its look (tint, radius, position,
-    // stacking, fade and glide timing) is the .nav_links-highlight element and classes in
-    // Webflow; this only sizes and places it, which the style panel can't do, and toggles:
-    //   .is-active   shown
-    //   .is-instant  jump without gliding (a fresh appearance fades in where it is)
-    // It is sized like a link's hover: the tab's label plus the dropdown links' padding, read
-    // live so the two always match. The tab's own hitbox is untouched. It belongs to the tab,
-    // not its panel: it fades once the pointer goes down into the links, and glides between tabs.
-    // No .nav_links-highlight in Webflow: nothing happens and the tabs keep their own hover.
+    // Gliding highlight behind top-level tabs; look lives in .nav_links-highlight in Webflow.
+    //   .is-active shown; .is-instant jumps without gliding
+    // Sized as label + dropdown links' padding. Fades when the pointer enters the links.
+    // No element: tabs keep native hover.
     function tabHover() {
       var bar = pill.querySelector('.nav_links');
       var hl = bar && bar.querySelector('.nav_links-highlight');
       if (!hl || !hasPointer) return { update: function () {} };
       var lit = null;
-      var over = null; // tab the pointer or focus is on
+      var over = null; // tab under pointer/focus
       var leaveTimer = 0;
       var tabs = Array.prototype.slice.call(bar.querySelectorAll('.nav_link'));
       if (!tabs.length) return { update: function () {} };
@@ -252,7 +231,7 @@
         var px = function (v) {
           return parseFloat(v) || 0;
         };
-        // The label's box: the tab's content without its own (wider) padding.
+        // label box, without the tab's wider padding
         range.selectNodeContents(tab);
         var c = range.getBoundingClientRect();
         var b = bar.getBoundingClientRect();
@@ -260,7 +239,7 @@
         var pr = lc ? px(lc.paddingRight) : 12;
         var pb = lc ? px(lc.paddingBottom) : 10;
         var pl = lc ? px(lc.paddingLeft) : 12;
-        // glide: true slides from the last tab, false jumps, null (re-measure) leaves it as it is.
+        // glide: true slides, false jumps, null re-measures
         if (glide !== null) setClass(hl, 'is-instant', !glide || reduce.matches);
         hl.style.width = c.width + pl + pr + 'px';
         hl.style.height = c.height + pt + pb + 'px';
@@ -269,7 +248,7 @@
       function update() {
         var tab = enabled() ? over : null;
         if (tab === lit) {
-          if (tab) place(tab, null); // re-measure in place (resize, fonts, a dropdown opening)
+          if (tab) place(tab, null); // re-measure in place
           return;
         }
         var fresh = !lit;
@@ -286,7 +265,7 @@
         over = tab;
         update();
       }
-      // Leaving waits a beat, so moving straight onto the next tab glides instead of re-fading.
+      // delay so moving to the next tab glides, not re-fades
       function leave(tab) {
         if (over !== tab) return;
         clearTimeout(leaveTimer);
@@ -316,7 +295,7 @@
     function animate(list, frames, timing) {
       if (reduce.matches || !list.animate) return;
       Array.prototype.forEach.call(list.children, function (el) {
-        if (el.classList.contains('nav_dropdown-highlight')) return; // its own fade is in Webflow
+        if (el.classList.contains('nav_dropdown-highlight')) return; // fade is in Webflow
         running.push(el.animate(frames, timing));
       });
     }
@@ -345,14 +324,12 @@
       switching = !!dir;
 
       if (booting) {
-        // Already open when the script arrived (slow connection): take it over as it stands.
+        // already open on load: take over as is
       } else if (next && !dir) {
-        // Fresh open: nothing to hand over from, so the links just ease in.
+        // fresh open: links ease in
         animate(next, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: OPEN_IN, easing: EASE, fill: 'backwards' });
       } else if (dir) {
-        // Switch: old and new crossfade at the same time, so the content never
-        // drops out, and both drift the same way, so they travel together
-        // rather than across each other. The panel slides underneath.
+        // Switch: old/new crossfade and drift the same way; panel slides underneath.
         var t = TRAVEL * dir;
         animate(prev, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + -t + 'px)' }], { duration: CROSSFADE, easing: 'linear', fill: 'forwards' });
         animate(next, [{ opacity: 0 }, { opacity: 1 }], { duration: CROSSFADE, easing: 'linear', fill: 'backwards' });
@@ -366,14 +343,12 @@
       lists.forEach(function (l, i) {
         setClass(l, 'is-connected', on);
         setClass(l, 'is-leaving', on && isOpen(l) && l !== active);
-        // Webflow marks an open dropdown with w--open, which the style panel can't target. In the
-        // collapsed menu mirror it as is-open (list and chevron) so the open state is styled
-        // natively; on the connected desktop panel the chevron follows the active tab.
+        // Mirror w--open (not styleable) as is-open in the collapsed menu; on desktop the chevron follows the active tab.
         setClass(l, 'is-open', !on && isOpen(l));
         setClass(icons[i], 'is-open', on ? l === active : isOpen(l));
         l.style.pointerEvents = on && l !== active ? 'none' : '';
         hovers[i].engage(on);
-        // A tab can light up before its list takes the panel (safe triangle); keep that.
+        // tab may light before its list takes the panel (safe triangle)
         if (l !== active && hovered !== l) hovers[i].clear();
         else hovers[i].refresh();
       });
@@ -382,9 +357,7 @@
     }
 
     // ---- safe triangle ------------------------------------
-    // The pointer is "aiming at the panel" when it sits inside the triangle
-    // from where it was a moment ago to the two top corners of the open panel.
-    // While that holds, brushing a neighbouring tab does not switch.
+    // Pointer inside the triangle from its earlier position to the panel's top corners = aiming; don't switch tabs.
     function side(p, a, b) {
       return (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
     }
@@ -394,8 +367,7 @@
       var l = { x: p.left + tgt.x0 - SAFE_PAD, y: p.bottom };
       var r = { x: p.left + tgt.x1 + SAFE_PAD, y: p.bottom };
       if (pt.y >= p.bottom) return false;
-      // Must be clearly heading down. Without this, a pointer low in the pill
-      // makes a nearly flat triangle and sideways moves between tabs get held.
+      // Must head clearly down, else a low pointer makes a flat triangle and holds sideways moves.
       if (pt.y - apex.y < SAFE_SLOPE * Math.abs(pt.x - apex.x) || pt.y - apex.y < 1) return false;
       var d1 = side(pt, apex, l);
       var d2 = side(pt, l, r);
@@ -411,12 +383,12 @@
       apply();
     }
 
-    // A tab other than the active one wants the panel. True if it is being held back for now.
+    // Another tab wants the panel; true if held back
     function hold(l) {
       if (!aiming()) return false;
       pending = l;
       clearTimeout(pendingTimer);
-      // Still on that tab when the wait is up: it gets the panel after all.
+      // still there after the wait: switch
       pendingTimer = setTimeout(function () {
         if (pending === l && hovered === l) takeOver(l);
         else if (pending === l) pending = null;
@@ -435,7 +407,7 @@
         anchor = p;
       }
       pt = p;
-      // Held by the triangle, still on that tab, and no longer heading for the panel: switch.
+      // held, still on tab, no longer heading to panel: switch
       if (pending && hovered === pending && !aiming()) takeOver(pending);
     });
 
@@ -444,9 +416,9 @@
       var open = lists.map(function (l) {
         return on && isOpen(l);
       });
-      // Raw open states, so taps in the collapsed menu still reach apply() for the is-open mirror.
+      // raw states so collapsed-menu taps reach apply()
       var nextSig = on + ':' + lists.map(isOpen).join();
-      if (nextSig === sig) return; // our own class writes land here and stop
+      if (nextSig === sig) return; // stops our own class writes
       var was = sig ? sig.split(':')[1].split(',') : [];
       sig = nextSig;
 
@@ -475,11 +447,7 @@
       }
       var p = pill.getBoundingClientRect();
       lists.forEach(function (l, i) {
-        // Bridge: the list starts flush under its tab, and its (transparent)
-        // top padding covers the strip of pill between tab and panel. The
-        // pointer therefore never leaves the dropdown on the way down, so
-        // Webflow's hover-out timer (which re-entering does not cancel) never
-        // starts. Top corners are squared so they are not dead spots either.
+        // Bridge: top padding covers the gap so the pointer never leaves (Webflow's hover-out timer isn't cancelled by re-entry).
         var dd = l.parentElement.getBoundingClientRect();
         l.style.top = dd.height + 'px';
         l.style.paddingTop = ownPad(l) + Math.max(0, p.bottom - dd.bottom) + 'px';
@@ -490,7 +458,7 @@
         radius = parseFloat(getComputedStyle(active).borderBottomLeftRadius) || radius;
         tgt.x0 = r.left - p.left;
         tgt.x1 = r.right - p.left;
-        tgt.h = r.bottom - p.bottom; // the panel is drawn from the pill's bottom edge
+        tgt.h = r.bottom - p.bottom; // panel starts at pill's bottom edge
         if (cur.h < 0.5) {
           cur.x0 = tgt.x0;
           cur.x1 = tgt.x1;
@@ -504,18 +472,17 @@
       }
     }
 
-    // Show, hide and clip every list for this frame. Open lists are clipped to
-    // the panel as it is right now, so links never show outside it mid-slide.
+    // Show/hide/clip lists per frame; clipped to the panel so links stay inside mid-slide.
     function layout(moving) {
       var p = pill.getBoundingClientRect();
       var sL = p.left + cur.x0;
       var sR = p.left + cur.x1;
       var sB = p.bottom + cur.h;
-      // Corners keep their full width and only flatten once the panel is shorter than two radii.
+      // corners keep width, flatten below two radii
       var rx = radius.toFixed(1);
       var ry = Math.min(radius, cur.h / 2).toFixed(1);
       if (!moving) switching = false;
-      // Read every rect first, then write, so a frame costs one layout at most.
+      // read all rects, then write: one layout per frame
       var jobs = lists.map(function (l) {
         var leaving = l === prev && switching;
         if (!isOpen(l) && !leaving) return 'release';
@@ -528,15 +495,15 @@
         if (job === 'release') {
           release(l);
         } else if (job === 'settle') {
-          // Settled: unclipped, so focus rings are not cut.
+          // settled: unclipped for focus rings
           setClip(l, '');
           l.style.visibility = '';
         } else if (job === 'hide') {
-          // Held open by Webflow's hover delay but not part of this transition.
+          // held open by Webflow's hover delay, not in this transition
           l.style.visibility = 'hidden';
           if (l === prev) l.style.display = '';
         } else {
-          // Keep the list being left on screen for the crossfade even if Webflow closes it mid-way.
+          // keep outgoing list visible for the crossfade
           if (job.leaving && l.style.display !== 'block') l.style.display = 'block';
           l.style.visibility = '';
           var r = job.rect;
@@ -549,20 +516,18 @@
     }
 
     function draw(moving) {
-      if (!svg.isConnected) svg = shapeOf(pill) || svg; // the pill SVG was replaced
+      if (!svg.isConnected) svg = shapeOf(pill) || svg; // SVG replaced
       if (path.parentNode !== svg) svg.appendChild(path);
       layout(moving);
       if (cur.h < 0.5) {
         path.setAttribute('d', '');
         return;
       }
-      // The pill SVG scales its viewBox to the pill, so convert px to viewBox units.
+      // px to viewBox units
       var vb = svg.viewBox.baseVal;
       var k = vb.height / svg.getBoundingClientRect().height;
       var y0 = vb.height - 0.6;
-      // While the panel is taller than two radii the corners are round. Shorter than that, they keep
-      // their full width (rx) and only lose height (ry), so the concave shoulders where the panel
-      // meets the pill stay soft and flatten into the pill instead of shrinking to a square notch.
+      // Shorter than two radii, corners keep width (rx) and lose height (ry), avoiding a square notch.
       var rx = radius * k;
       var ry = Math.min(radius, cur.h / 2) * k;
       var x0 = cur.x0 * k;
@@ -613,12 +578,12 @@
       dd.addEventListener('pointerenter', function () {
         hovered = l;
         if (l === active) {
-          // Reached the panel, or came back to its tab: drop any held switch.
+          // reached panel or back on tab: drop held switch
           pending = null;
           clearTimeout(pendingTimer);
           return;
         }
-        // Back on a tab whose list never closed (A, B, back to A inside the hover delay).
+        // list never closed (A, B, A within hover delay)
         if (!enabled() || !isOpen(l)) return;
         if (active && isOpen(active) && hold(l)) return;
         commit(l);
@@ -645,18 +610,18 @@
     try {
       init(pill);
     } catch (e) {
-      // Never let this take the nav down; the stock dropdown still works.
+      // don't break the nav; stock dropdown still works
       if (window.console) console.warn('[nav-dropdown] disabled:', e);
     }
   }
 
   function start() {
     var pill = document.querySelector('.nav_pill');
-    // No pill, an engine too old to bother with, or this file included twice: stay stock.
+    // no pill, old engine, or double include: stay stock
     if (!pill || !window.MutationObserver || !window.requestAnimationFrame || !pill.classList || pill.__dropdown) return;
     pill.__dropdown = true;
     if (shapeOf(pill)) return safeInit(pill);
-    // The pill has not been drawn yet: connect as soon as it is.
+    // pill not drawn yet: connect once it is
     var wait = new MutationObserver(function () {
       if (!shapeOf(pill)) return;
       wait.disconnect();

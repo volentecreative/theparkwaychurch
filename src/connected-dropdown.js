@@ -1,15 +1,5 @@
-/* [vci-dropdown="connected"]: an open Webflow dropdown draws its toggle and list as one shape, like the nav pill.
-   The list keeps its own offset below the toggle (the same gap as between toggles) and the concave corner runs around
-   the neighbouring pill at that gap, so spacing stays even.
-   Opening grows the panel diagonally out of the toggle in one motion: top-left anchored, right and bottom edges driven
-   by the same eased progress, the contents laid out at full size, clipped to the panel and fading in with it. Closing
-   runs it back. Opening another dropdown while one is open doesn't close one and open the other: the open panel slides
-   and resizes onto the new toggle in the same motion while the two contents crossfade inside it.
-   The outline is never empty while a toggle is connected (at rest it is exactly the toggle's pill), so the swap
-   between the toggle's own border and the drawn line happens in one frame and can't blink. It is redrawn whenever the
-   toggle or list changes size, e.g. a filter count appearing or options hiding. All looks are in the Designer: the
-   [vci-dropdown="shape"] SVG (fill + line paths) and the .is-connected combos on wrapper, toggle and list. This only
-   writes the outline, the clip and the fade. No script: stock floating dropdown. */
+/* [vci-dropdown="connected"]: open Webflow dropdown draws toggle + list as one shape (like the nav pill), animated open/close/switch.
+   Looks live in Designer ([vci-dropdown="shape"] SVG, .is-connected combos); this only writes the outline, clip and fade. */
 (function () {
   var dds = document.querySelectorAll('[vci-dropdown="connected"]');
   if (!dds.length || !window.MutationObserver) return;
@@ -44,12 +34,11 @@
         if (ox) path.setAttribute('transform', 'translate(' + f2(ox) + ' 0)'); else path.removeAttribute('transform');
       });
     }
-    function full() { // the panel's resting width for this toggle
+    function full() {
       var tw = toggle.offsetWidth, th = toggle.offsetHeight;
       return Math.max(list.offsetWidth, tw + Math.max(0, list.offsetTop - th) + th / 2 + radius);
     }
-    // Clip a list (laid out at full size at its own `top`) to a panel spanning x0..x1 and down to y1, all in this
-    // dropdown's coordinates.
+    // list is laid out at full size; clip it to the panel x0..x1, down to y1
     function clip(el, x0, x1, y1, done) {
       if (done) { el.style.removeProperty('clip-path'); return; }
       var lw = el.offsetWidth, lh = el.offsetHeight, top = el.offsetTop;
@@ -57,14 +46,12 @@
         f2(Math.max(0, x0)) + 'px)';
     }
 
-    // Draw a pill of width tw at x offset ox (from this toggle's left) with its panel W wide and H tall below it.
     function shape(ox, tw, W, H) {
       var th = toggle.offsetHeight, tr = th / 2, top = list.offsetTop;
       var gap = Math.max(0, top - th) * Math.min(1, H / radius); // eases in so the neck doesn't pop
-      var py = th + gap, y1 = py + H; // panel top and bottom
+      var py = th + gap, y1 = py + H;
       W = Math.max(W, tw);
-      // The shape is the outer edge of the border box. The path runs half a stroke inside it, so the line covers the
-      // same pixels as the toggle's own CSS border: o insets every edge, convex radii shrink by o, the concave one grows.
+      // path runs half a stroke inside the border box so the line covers the toggle's CSS border
       var o = stroke / 2;
       var r = function (n) { return Math.max(0, n - o); };
       var d = 'M' + f2(tr) + ' ' + f2(o) + ' L' + f2(tw - tr) + ' ' + f2(o) + arc(r(tr), 1, tw - o, tr);
@@ -90,7 +77,7 @@
     }
 
     function draw() {
-      if (!c.connected || c.fading) return; // a panel fading out under another's slide is drawn by that one
+      if (!c.connected || c.fading) return; // drawn by the panel sliding over it
       var tw = toggle.offsetWidth, lh = list.offsetHeight;
       if (c.morph) { // sliding over from another dropdown's panel
         var m = c.morph, s = c.p, shift = m.ctl.toggle.getBoundingClientRect().left - toggle.getBoundingClientRect().left;
@@ -108,7 +95,7 @@
     }
     c.draw = draw;
 
-    function release(other) { // the panel we slid off: hand it back to its own styles
+    function release(other) { // hand the slid-off panel back to its own styles
       other.list.style.removeProperty('display');
       other.list.style.removeProperty('clip-path');
       other.list.style.removeProperty('opacity');
@@ -130,7 +117,7 @@
         toggle.classList.add('is-connected');
         draw();
       }
-      if (!c.open) { // folded back into the toggle: hand everything back to its own styles, all in this one step
+      if (!c.open) { // folded: hand everything back to its own styles
         list.style.removeProperty('display');
         list.style.removeProperty('clip-path');
         list.style.removeProperty('opacity');
@@ -141,18 +128,18 @@
     }
     function run(from, to) {
       c.from = from; c.to = to; c.start = performance.now();
-      draw(); // this same frame: the outline is in place before the toggle's own border goes
+      draw(); // outline must be drawn before the toggle's border goes
       if (!c.raf) c.raf = requestAnimationFrame(tick);
     }
     c.connect = connect;
 
-    // Another dropdown's panel is showing: take it over and slide it here instead of opening from the toggle.
+    // slide another open panel here instead of opening from the toggle
     function takeOver(other) {
       var g = other.shape, opacity = parseFloat(other.list.style.opacity || '1');
       if (other.raf) { cancelAnimationFrame(other.raf); other.raf = 0; }
       if (other.morph) { release(other.morph.ctl); other.morph = null; }
-      other.p = 0; other.fading = true; // its open flag keeps following Webflow's w--open; sync ignores it while fading
-      other.toggle.classList.remove('is-connected'); // its own border is back; the list stays connected while it fades
+      other.p = 0; other.fading = true; // sync ignores it while fading
+      other.toggle.classList.remove('is-connected'); // list stays connected while it fades
       other.list.style.display = 'block';
       other.dd.style.zIndex = '31'; // its fading contents stay above this fill
       other.setPaths('');

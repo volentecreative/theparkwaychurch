@@ -1,9 +1,5 @@
-/* Finsweet filter bar: [vci-filters="count"] shows how many options are checked in its dropdown (its toggle gets .is-active).
-   When the filters change, every dropdown that isn't open opens next time scrolled to the top: Finsweet's empty facets
-   re-sort its options, so an old scroll position would land somewhere arbitrary. The open one keeps its place while
-   you pick in it. (A closed list is display:none and can't be scrolled, so the reset waits until it opens.)
-   The active-filter tags row needs nothing here: Finsweet only puts it in the page while a filter is applied.
-   Empty facets are held back until every item has loaded (see settle below). */
+/* Finsweet filter bar: [vci-filters="count"] shows the checked count per dropdown (toggle gets .is-active); closed dropdowns reopen at the top after a filter change.
+   Also inline [vci-filters="search"] and holding empty facets until every item has loaded. */
 (function () {
   var form = document.querySelector('[fs-list-element="filters"]');
   if (!form || !form.querySelector('[vci-filters="count"]')) return;
@@ -38,9 +34,7 @@
     }).observe(toggle, { attributes: true, attributeFilter: ['class'] });
   });
 
-  // Inline search: a dropdown with more than SEARCH_MIN options shows its [vci-filters="search"] field (.is-active on
-  // the wrap) and filters the options by name as you type. Enter checks the first match. Cleared when it closes.
-  // Without the script the field stays hidden in the Designer and the full list scrolls as before.
+  // Inline search for dropdowns with more than SEARCH_MIN options; Enter checks the first match.
   var SEARCH_MIN = 8;
   dds.forEach(function (dd) {
     var input = dd.querySelector('[vci-filters="search"]');
@@ -50,7 +44,7 @@
     var options = Array.prototype.slice.call(area.querySelectorAll('label'));
     if (options.length <= SEARCH_MIN) return;
     var none = dd.querySelector('[vci-filters="search-empty"]');
-    var wrap = input.closest('.list-filters_search') || input.parentElement; // the search_field sits inside it
+    var wrap = input.closest('.list-filters_search') || input.parentElement;
     wrap.classList.add('is-active');
     var row = function (label) { return label.closest('.w-dyn-item') || label; };
     var name = function (label) {
@@ -59,7 +53,7 @@
     };
     var usable = function (label) {
       if (row(label).style.display === 'none') return false;
-      if (form.classList.contains('is-loading')) return true; // facets aren't final yet, so nothing looks grayed
+      if (form.classList.contains('is-loading')) return true; // facets not final yet
       return !row(label).classList.contains('is-list-emptyfacet') && !label.classList.contains('is-list-emptyfacet');
     };
     function apply() {
@@ -74,32 +68,27 @@
       area.dispatchEvent(new Event('scroll')); // the custom scrollbar re-measures
     }
     input.addEventListener('input', apply);
-    input.addEventListener('search', apply); // Escape and the clear button empty a search field without an input event
+    input.addEventListener('search', apply); // Escape/clear button fire no input event
     input.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
-      e.preventDefault(); // don't submit the filters form
+      e.preventDefault(); // don't submit the form
       var first = options.filter(usable)[0];
-      if (first) { first.click(); input.focus({ preventScroll: true }); } // keep typing
+      if (first) { first.click(); input.focus({ preventScroll: true }); }
     });
-    var fine = matchMedia('(pointer: fine)'); // no keyboard pop-up on touch screens
+    var fine = matchMedia('(pointer: fine)'); // no keyboard pop-up on touch
     var wasOpen = false;
     new MutationObserver(function () {
       var open = isOpen(dd);
-      if (open === wasOpen) return; // count and connect classes change too; only act on open and close
+      if (open === wasOpen) return; // other class changes too; act only on open/close
       wasOpen = open;
       if (open) { if (fine.matches) requestAnimationFrame(function () { input.focus({ preventScroll: true }); }); }
       else { input.value = ''; apply(); }
     }).observe(toggle, { attributes: true, attributeFilter: ['class'] });
   });
 
-  // Empty facets settle once. Finsweet loads every page of media in the background (one to several seconds) and
-  // re-works out which options are empty from whatever has arrived, so without this they gray and jump to the
-  // bottom one by one while it loads. The form carries .is-loading in the Designer, which keeps the empty-facet look
-  // switched off. Each option's facet is its own async job that re-runs whenever the items change and writes its count
-  // into the option's [fs-list-element="facet-count"] span when it finishes. Once the last page has landed, those jobs
-  // run back to back (a few ms apart), so the class comes off when the counts have gone quiet for QUIET ms after
-  // loading. If the script never runs, nothing grays, and every option stays clickable.
-  var QUIET = 150;
+  // Hold empty-facet styling (form.is-loading) until all pages have loaded and facet counts are quiet for QUIET ms,
+  // otherwise options gray and jump one by one while loading.
+  var QUIET = 150; // ms
   function settle(l) {
     var loaded = false, timer;
     var done = function () { observer.disconnect(); clearTimeout(timer); form.classList.remove('is-loading'); };

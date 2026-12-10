@@ -1,10 +1,5 @@
-/* Fan: [vci-fan="true"] on a row of photos (image_strip's image-strip_list). The side photos start
-   pulled halfway in toward the featured one (child with .is-featured, else the middle child) and spread out to
-   their places as the row scrolls into view. Tied to scroll position, so it reverses on the way back up.
-   Layout, bottom alignment, stacking (z-index per item) and transform-origin (bottom centre) are built in
-   Webflow; this only writes a transform on each item's first child (the image wrapper), never on the
-   item itself, which reveal.js may animate. Off on phones (767px and down, where the row is a swipe
-   carousel) and under reduced motion: the photos then just sit in their places. */
+/* [vci-fan="true"] row of photos: side photos start pulled toward the featured one (.is-featured, else middle) and spread as the row scrolls in.
+   Writes transform on each item's first child only (reveal.js may animate the item). Off at 767px and down and under reduced motion. */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var REACH = 0.5;   // how far toward the featured photo a side photo starts (1 = fully behind it)
@@ -21,8 +16,7 @@
   var queued = false;
   rows.forEach(function (row) { row.cur = null; });
 
-  // Distance from each photo's resting centre to the featured photo's centre. offsetLeft ignores
-  // transforms, so this reads the resting layout even mid-fan.
+  // offsetLeft ignores transforms, so this reads the resting layout even mid-fan
   function measure() {
     rows.forEach(function (row) {
       var hubX = row.hub.offsetLeft + row.hub.offsetWidth / 2;
@@ -30,15 +24,14 @@
     });
   }
 
-  // Each row eases its drawn progress (cur) toward the scroll position's progress, so the photos
-  // glide after the scroll instead of being locked to it; frames keep running until it settles.
+  // Ease drawn progress (cur) toward scroll progress; frames run until it settles
   function update() {
     queued = false;
     if (phone.matches) return;
     var vh = innerHeight, moving = false;
     rows.forEach(function (row) {
       var r = row.el.getBoundingClientRect();
-      // 0 as the row's top enters at the bottom of the screen, 1 once its bottom is 90% of the way down.
+      // 0 as the row top enters the bottom of the screen, 1 when its bottom is 90% down
       var p = Math.min(Math.max((vh - r.top) / (vh * 0.1 + r.height), 0), 1);
       var target = p * p * (3 - 2 * p); // ease in and out
       var far = r.bottom < -vh || r.top > vh * 2;
@@ -72,6 +65,6 @@
   arm();
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', function () { measure(); queue(); });
-  // Fonts and images can shift the row after first paint.
+  // fonts and images can shift the row
   addEventListener('load', function () { measure(); queue(); });
 })();
