@@ -201,7 +201,7 @@
       var i = 0;
       while (i < stops.length - 1 && stops[i + 1].x <= mid) i++;
       var a = stops[i], b = stops[i + 1] || a, f = b.x > a.x ? Math.min(Math.max((mid - a.x) / (b.x - a.x), 0), 1) : 0;
-      if (yearEl) yearEl.textContent = mid < a.x ? a.year : Math.round(a.year + (b.year - a.year) * f);
+      if (yearEl) showYear(mid < a.x ? a.year : Math.round(a.year + (b.year - a.year) * f));
       var on = mid < a.left ? -1 : f > 0.5 ? i + 1 : i;
       stops.forEach(function (s, k) {
         s.link.classList.toggle('is-active', k === on);
@@ -209,6 +209,13 @@
         if (k === on) s.link.setAttribute('aria-current', 'step'); else s.link.removeAttribute('aria-current');
       });
     }
+  }
+  // Mundial has no tabular figures, so each digit gets a 1ch slot (the width of 0, its widest digit) and the year stops jittering
+  var shown = null;
+  function showYear(n) {
+    if (n === shown) return;
+    shown = n;
+    yearEl.innerHTML = String(n).split('').map(function (d) { return '<span style="display:inline-block;width:1ch;text-align:center">' + d + '</span>'; }).join('');
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
 
