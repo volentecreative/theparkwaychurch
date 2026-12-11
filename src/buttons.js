@@ -165,6 +165,7 @@
     if (window.ResizeObserver) { var ro = new ResizeObserver(measure); ro.observe(box); if (pPath) ro.observe(pill); } else addEventListener('resize', measure);
     measure(); if (document.fonts) document.fonts.ready.then(measure);
   }
-  function init() { document.querySelectorAll('.button').forEach(setup); }
+  // [vci-card] links hold a bare .button_type, so hovering anywhere on the card drives it
+  function init() { document.querySelectorAll('.button, [vci-card]').forEach(setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

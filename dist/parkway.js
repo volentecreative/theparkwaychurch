@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.101. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.102. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -212,7 +212,8 @@
     if (window.ResizeObserver) { var ro = new ResizeObserver(measure); ro.observe(box); if (pPath) ro.observe(pill); } else addEventListener('resize', measure);
     measure(); if (document.fonts) document.fonts.ready.then(measure);
   }
-  function init() { document.querySelectorAll('.button').forEach(setup); }
+  // [vci-card] links hold a bare .button_type, so hovering anywhere on the card drives it
+  function init() { document.querySelectorAll('.button, [vci-card]').forEach(setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
