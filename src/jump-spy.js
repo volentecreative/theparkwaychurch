@@ -1,0 +1,37 @@
+/* Jump nav active state: inside [vci-jump="list"], the link whose #target was last passed (top above 40% of the screen) gets .is-current and aria-current; on the phone bar it is also scrolled into view sideways. */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('[vci-jump="list"]'), function (list) {
+    var items = [];
+    Array.prototype.forEach.call(list.querySelectorAll('a[href^="#"]'), function (a) {
+      var t = document.getElementById(a.getAttribute('href').slice(1));
+      if (t) items.push({ a: a, t: t });
+    });
+    if (!items.length) return;
+    var cur = null, queued = false;
+
+    function update() {
+      queued = false;
+      var line = innerHeight * 0.4, next = null;
+      items.forEach(function (it) { if (it.t.getBoundingClientRect().top <= line) next = it; });
+      // past the end of the last gathering: nothing is current
+      if (next === items[items.length - 1]) {
+        var host = list.closest('section');
+        if (host && host.getBoundingClientRect().bottom < line) next = null;
+      }
+      if (next === cur) return;
+      if (cur) { cur.a.classList.remove('is-current'); cur.a.removeAttribute('aria-current'); }
+      cur = next;
+      if (!cur) return;
+      cur.a.classList.add('is-current');
+      cur.a.setAttribute('aria-current', 'location');
+      if (list.scrollWidth > list.clientWidth) {
+        var r = cur.a.getBoundingClientRect(), f = list.getBoundingClientRect();
+        list.scrollTo({ left: list.scrollLeft + r.left - f.left - (f.width - r.width) / 2, behavior: 'smooth' });
+      }
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    update();
+  });
+})();
