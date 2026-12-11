@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.102. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.103. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -2562,7 +2562,10 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
 
 /* ---- src/history.js ---- */
 /* History timeline (/history): [vci-history="section"] scrolls the track sideways at 768px and wider; narrower, panels stack in Webflow.
-   Starts Lenis if the page loads it; sideways trackpad swipes move it only while it is on screen. */
+   Starts Lenis if the page loads it; sideways trackpad swipes move it only while it is on screen.
+   Wide only: [vci-history="year"] counts the years, [vci-history="scrub"] gets one jump link per year (cloned from its first child),
+   the paper tone drifts toward brand-200, insets and text drift at their own speed, and entries too tall for the screen get .is-long.
+   [vci-history="gap"] vci-history-after="1908" moves the gap panel after that year's entry. */
 (function () {
   var section = document.querySelector('[vci-history="section"]');
   if (!section) return;
@@ -2600,6 +2603,15 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     if (!img || img.classList.contains('w-dyn-bind-empty') || !img.getAttribute('src')) w.classList.add('is-empty');
   });
 
+  // the gap panel sits after the entry whose year it names
+  each(section.querySelectorAll('[vci-history="gap"]'), function (gap) {
+    var after = (gap.getAttribute('vci-history-after') || '').trim();
+    each(section.querySelectorAll('.history_item'), function (it) {
+      var y = it.querySelector('.history_head .heading-style-h2');
+      if (y && after && y.textContent.trim() === after) it.after(gap);
+    });
+  });
+
   var track = section.querySelector('[vci-history="track"]');
   var bar = section.querySelector('[vci-history="progress"]');
   var hint = section.querySelector('[vci-history="hint"]');
@@ -2611,6 +2623,36 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   // brand-green progress path, drawn up to mid-screen
   var prog = line && line.querySelector('[vci-history="line-progress"]');
   var progLen = 0, progXs = [], SAMPLES = 400;
+  var items = Array.prototype.slice.call(track.querySelectorAll('.history_item'));
+  var yearEl = section.querySelector('[vci-history="year"]');
+  var scrub = section.querySelector('[vci-history="scrub"]'), links = [];
+  // year stops: { x: entry's centre in the track, year, link, left edge }; "Today" counts to this year
+  var stops = [];
+  var css = getComputedStyle(document.documentElement);
+  var paper = rgb(css.getPropertyValue('--brand--brand-paper')), sage = rgb(css.getPropertyValue('--brand--brand-200'));
+  function rgb(hex) { hex = hex.trim().replace('#', ''); return hex.length === 6 ? [0, 2, 4].map(function (i) { return parseInt(hex.substr(i, 2), 16); }) : null; }
+
+  if (scrub && scrub.firstElementChild) {
+    var tpl = scrub.firstElementChild;
+    tpl.remove();
+    items.forEach(function (it) {
+      var h = it.querySelector('.history_head .heading-style-h2');
+      var label = h && h.textContent.trim();
+      if (!label) return;
+      var a = tpl.cloneNode(true);
+      var txt = a.querySelector('[vci-history="scrub-year"]') || a;
+      txt.textContent = label;
+      a.setAttribute('aria-label', 'Jump to ' + label);
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!dist) return it.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+        var y = section.getBoundingClientRect().top + scrollY + Math.min(Math.max(it.offsetLeft + it.offsetWidth / 2 - frame.clientWidth / 2, 0), dist);
+        if (window.__lenis) window.__lenis.scrollTo(y); else scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      });
+      scrub.appendChild(a);
+      links.push({ el: a, item: it, label: label });
+    });
+  }
 
   // Draws the path through every year dot, with rounded 90° turns at panel edges; .is-drawn hides the stand-in line.
   function drawLine() {
@@ -2670,15 +2712,38 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   function measure() {
     if (!wide.matches) {
       section.style.height = track.style.transform = '';
+      section.style.removeProperty('--brand--brand-paper');
+      items.forEach(function (it) { setLong(it, false); drift(it, 0); });
       if (bar) bar.style.transform = '';
       dist = 0;
       drawLine();
       return;
     }
+    // entries taller than the frame flow their text in two columns
+    items.forEach(function (it) { setLong(it, false); drift(it, 0); });
+    items.forEach(function (it) {
+      var c = it.querySelector('.history_content'), cs = getComputedStyle(it);
+      if (c && c.offsetHeight > it.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) setLong(it, true);
+    });
     dist = Math.max(0, track.scrollWidth - frame.clientWidth);
     section.style.height = frame.offsetHeight + dist + 'px';
     drawLine();
+    var now = new Date().getFullYear();
+    stops = links.length ? links.map(function (l) {
+      var n = parseInt(l.label, 10);
+      return { x: l.item.offsetLeft + l.item.offsetWidth / 2, left: l.item.offsetLeft, year: isNaN(n) ? now : n, link: l.el };
+    }) : [];
     update();
+  }
+  function setLong(it, on) {
+    it.classList.toggle('is-long', on);
+    each(it.querySelectorAll('[class*="history_"]'), function (el) { el.classList.toggle('is-long', on); });
+  }
+  // depth: insets lead, text lags, main photos ride with the track
+  function drift(it, o) {
+    var inset = it.querySelector('.history_image-wrapper.is-second'), text = it.querySelector('.history_content');
+    if (inset) inset.style.transform = o ? 'translate3d(' + (o * 56).toFixed(1) + 'px,0,0)' : '';
+    if (text) text.style.transform = o ? 'translate3d(' + (o * -24).toFixed(1) + 'px,0,0)' : '';
   }
   function update() {
     queued = false;
@@ -2686,8 +2751,27 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     var p = Math.min(Math.max(-section.getBoundingClientRect().top / dist, 0), 1);
     track.style.transform = 'translate3d(' + (-p * dist).toFixed(1) + 'px,0,0)';
     if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
-    if (hint) hint.classList.toggle('is-done', p > 0.97);
-    progress(p * dist + frame.clientWidth / 2);
+    if (hint && !scrub) hint.classList.toggle('is-done', p > 0.97);
+    var mid = p * dist + frame.clientWidth / 2, vw = frame.clientWidth;
+    progress(mid);
+    if (paper && sage) section.style.setProperty('--brand--brand-paper', 'rgb(' + paper.map(function (c, i) { return Math.round(c + (sage[i] - c) * p * p); }).join(',') + ')');
+    if (!reduce) items.forEach(function (it) {
+      var x = it.offsetLeft - p * dist;
+      if (x > vw || x + it.offsetWidth < 0) return;
+      drift(it, Math.min(Math.max((x + it.offsetWidth / 2 - vw / 2) / vw, -1), 1));
+    });
+    if (stops.length) {
+      var i = 0;
+      while (i < stops.length - 1 && stops[i + 1].x <= mid) i++;
+      var a = stops[i], b = stops[i + 1] || a, f = b.x > a.x ? Math.min(Math.max((mid - a.x) / (b.x - a.x), 0), 1) : 0;
+      if (yearEl) yearEl.textContent = mid < a.x ? a.year : Math.round(a.year + (b.year - a.year) * f);
+      var on = mid < a.left ? -1 : f > 0.5 ? i + 1 : i;
+      stops.forEach(function (s, k) {
+        s.link.classList.toggle('is-active', k === on);
+        each(s.link.querySelectorAll('[class*="history_"]'), function (el) { el.classList.toggle('is-active', k === on); });
+        if (k === on) s.link.setAttribute('aria-current', 'step'); else s.link.removeAttribute('aria-current');
+      });
+    }
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
 
