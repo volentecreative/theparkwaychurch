@@ -18,3 +18,4 @@ swapping it into the staging page; they are mockups, not Webflow builds.
 
 `sundays-v2-options.jpg`: Sundays V2-A and V2-B (desktop + phone) from the V1 feedback.
 `sundays-v3-options.jpg`: Sundays V3-A / V3-B, the three gatherings in one shared layout with a jump nav and progress dot (desktop + phone, with in-scroll frames).
+`kids-v1-options.jpg` / `youth-v1-options.jpg`: Kids and Youth V1-A/B/C (desktop), each section tagged for picking.
