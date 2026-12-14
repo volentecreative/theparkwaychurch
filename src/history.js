@@ -1,9 +1,11 @@
 /* History timeline (/history): [vci-history="section"] scrolls the track sideways at 768px and wider; narrower, panels stack in Webflow.
    Starts Lenis if the page loads it; sideways trackpad swipes move it only while it is on screen.
    vci-history-layout / vci-history-photo (CMS options) become .is-<option> / .is-photo-<option> on the entry and its history_ parts.
+   Every photo is a polaroid (.history_image-wrapper); they get .is-tilt-1..5 in turn so neighbours lean opposite ways.
    Wide only: [vci-history="year"] counts the years, [vci-history="scrub"] gets one jump link per year (cloned from [vci-history="scrub-link"])
-   joined by [vci-history="scrub-line"], whose first child fills with progress; the background starts white, turns paper across 1904,
-   then drifts toward brand-200, insets and text drift at their own speed, and entries too tall for the screen get .is-long.
+   joined by [vci-history="scrub-line"], whose first child fills with progress; the one background starts white, is paper by 1908,
+   then eases toward brand-200; each .history_dot fills (.is-filled) as the progress line reaches it; text lags the track a little,
+   and entries too tall for the screen get .is-long.
    [vci-history="gap"] vci-history-after="1908" moves the gap panel after that year's entry. */
 (function () {
   var section = document.querySelector('[vci-history="section"]');
@@ -41,9 +43,11 @@
   }
   mark('vci-history-layout', 'is-', 'image-right');
   mark('vci-history-photo', 'is-photo-', 'inset-below');
+  var tilt = 0;
   each(section.querySelectorAll('.history_image-wrapper'), function (w) {
     var img = w.querySelector('img');
-    if (!img || img.classList.contains('w-dyn-bind-empty') || !img.getAttribute('src')) w.classList.add('is-empty');
+    if (!img || img.classList.contains('w-dyn-bind-empty') || !img.getAttribute('src')) return w.classList.add('is-empty');
+    if (!w.closest('.is-intro, .is-full-image')) w.classList.add('is-tilt-' + (tilt++ % 5 + 1));
   });
 
   // the gap panel sits after the entry whose year it names
@@ -71,6 +75,8 @@
   var scrub = section.querySelector('[vci-history="scrub"]'), links = [];
   // year stops: { x: entry's centre in the track, year, link, left edge }; "Today" counts to this year
   var stops = [];
+  // marker dots: { el, x: centre in the track }; filled once the progress line reaches them
+  var dots = [];
   var css = getComputedStyle(document.documentElement);
   var paper = rgb(css.getPropertyValue('--brand--brand-paper')), sage = rgb(css.getPropertyValue('--brand--brand-200')), white = rgb(css.getPropertyValue('--white'));
   var scrubLine = scrub && scrub.querySelector('[vci-history="scrub-line"]'), scrubFill = scrubLine && scrubLine.firstElementChild;
@@ -173,6 +179,11 @@
     dist = Math.max(0, track.scrollWidth - frame.clientWidth);
     section.style.height = frame.offsetHeight + dist + 'px';
     drawLine();
+    var tr = track.getBoundingClientRect();
+    dots = Array.prototype.map.call(track.querySelectorAll('.history_dot'), function (d) {
+      var r = d.getBoundingClientRect();
+      return { el: d, x: r.left + r.width / 2 - tr.left };
+    });
     var now = new Date().getFullYear();
     stops = links.length ? links.map(function (l) {
       var n = parseInt(l.label, 10);
@@ -191,11 +202,9 @@
     it.classList.toggle('is-long', on);
     each(it.querySelectorAll('[class*="history_"]'), function (el) { el.classList.toggle('is-long', on); });
   }
-  // depth: insets lead, text lags, main photos ride with the track
+  // text lags the track a little (photos stay put)
   function drift(it, o) {
-    var inset = it.querySelector('.history_image-wrapper.is-second'), text = it.querySelector('.history_content');
-    // translate, not transform, so photo tilts set in Webflow survive
-    if (inset) inset.style.translate = o ? (o * 56).toFixed(1) + 'px 0' : '';
+    var text = it.querySelector('.history_content');
     if (text) text.style.translate = o ? (o * -24).toFixed(1) + 'px 0' : '';
   }
   function update() {
@@ -207,14 +216,15 @@
     if (hint && !scrub) hint.classList.toggle('is-done', p > 0.97);
     var mid = p * dist + frame.clientWidth / 2, vw = frame.clientWidth;
     progress(mid);
+    dots.forEach(function (d) { d.el.classList.toggle('is-filled', mid >= d.x); });
     if (paper && sage) {
-      // white until 1904 reaches mid-screen, paper by the next entry, then easing toward sage
-      var s0 = stops[0], s1 = stops[1], tone;
-      if (white && s0 && s1) {
-        var tan = Math.min(Math.max((mid - s0.left) / (s1.left - s0.left), 0), 1);
+      // one background: white at the top, paper by the time 1908 reaches mid-screen, then easing toward sage
+      var s1 = stops[1], tone;
+      if (white && s1) {
+        var tan = Math.min(Math.max((mid - vw / 2) / (s1.left - vw / 2), 0), 1);
         var on2 = Math.min(Math.max((mid - s1.left) / (dist + vw / 2 - s1.left), 0), 1);
-        tone = tan < 1 ? mix(white, paper, tan) : mix(paper, sage, on2 * on2);
-      } else tone = mix(paper, sage, p * p);
+        tone = tan < 1 ? mix(white, paper, tan) : mix(paper, sage, on2);
+      } else tone = mix(paper, sage, p);
       section.style.setProperty('--brand--brand-paper', 'rgb(' + tone.join(',') + ')');
     }
     if (!reduce) items.forEach(function (it) {
