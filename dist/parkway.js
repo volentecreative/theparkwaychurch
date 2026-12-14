@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.109. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.110. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -2587,11 +2587,12 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
    Starts Lenis if the page loads it; sideways trackpad swipes move it only while it is on screen.
    vci-history-layout / vci-history-photo (CMS options) become .is-<option> / .is-photo-<option> on the entry and its history_ parts.
    Every photo is a polaroid (.history_image-wrapper); they get .is-tilt-1..5 in turn so neighbours lean opposite ways.
-   Wide only: [vci-history="year"] counts the years, [vci-history="scrub"] gets one jump link per year (cloned from [vci-history="scrub-link"])
+   Each entry's year (.history_year) sits large and faint behind its text. Wide only: [vci-history="scrub"] gets one jump link per year (cloned from [vci-history="scrub-link"])
    joined by [vci-history="scrub-line"], whose first child fills with progress; the one background starts white, is paper by 1908,
    then eases toward brand-200; each .history_dot fills (.is-filled) as the progress line reaches it; text lags the track a little,
    and entries with long text (or too tall for the screen) get .is-long.
-   [vci-history="gap"] vci-history-after="1908" moves the gap panel after that year's entry. */
+   [vci-history="gap"] vci-history-after="1908" moves the gap panel after that year's entry; its era photos
+   (.history_image-wrapper.is-era) get .is-shown one after another as the panel scrolls into view. */
 (function () {
   var LONG_TEXT = 800; // characters of body text past which an entry runs two columns
   var section = document.querySelector('[vci-history="section"]');
@@ -2633,14 +2634,14 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   each(section.querySelectorAll('.history_image-wrapper'), function (w) {
     var img = w.querySelector('img');
     if (!img || img.classList.contains('w-dyn-bind-empty') || !img.getAttribute('src')) return w.classList.add('is-empty');
-    if (!w.closest('.is-intro, .is-full-image')) w.classList.add('is-tilt-' + (tilt++ % 5 + 1));
+    if (!w.closest('.is-intro, .is-full-image, .is-era')) w.classList.add('is-tilt-' + (tilt++ % 5 + 1));
   });
 
   // the gap panel sits after the entry whose year it names
   each(section.querySelectorAll('[vci-history="gap"]'), function (gap) {
     var after = (gap.getAttribute('vci-history-after') || '').trim();
     each(section.querySelectorAll('.history_item'), function (it) {
-      var y = it.querySelector('.history_head .heading-style-h2');
+      var y = it.querySelector('.history_head .history_year');
       if (y && after && y.textContent.trim() === after) it.after(gap);
     });
   });
@@ -2657,7 +2658,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   var prog = line && line.querySelector('[vci-history="line-progress"]');
   var progLen = 0, progXs = [], SAMPLES = 400;
   var items = Array.prototype.slice.call(track.querySelectorAll('.history_item'));
-  var yearEl = section.querySelector('[vci-history="year"]');
+  var gaps = Array.prototype.slice.call(track.querySelectorAll('[vci-history="gap"]'));
   var scrub = section.querySelector('[vci-history="scrub"]'), links = [];
   // year stops: { x: entry's centre in the track, year, link, left edge }; "Today" counts to this year
   var stops = [];
@@ -2673,7 +2674,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   if (tpl) {
     tpl.remove();
     items.forEach(function (it) {
-      var h = it.querySelector('.history_head .heading-style-h2');
+      var h = it.querySelector('.history_head .history_year');
       var label = h && h.textContent.trim();
       if (!label) return;
       var a = tpl.cloneNode(true);
@@ -2699,7 +2700,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     each(track.querySelectorAll('.history_dot'), function (dot) {
       var r = dot.getBoundingClientRect();
       if (!r.width) return;
-      var panel = dot.closest('.history_item').getBoundingClientRect();
+      var panel = dot.closest('.history_item, .history_gap').getBoundingClientRect();
       var x = r.left + r.width / 2 - t.left, y = r.top + r.height / 2 - t.top, edge = panel.left - t.left;
       if (cy === null) { d = 'M0 ' + y.toFixed(1); }
       else if (Math.abs(y - cy) > 1) {
@@ -2815,6 +2816,15 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       } else tone = mix(paper, sage, p);
       section.style.setProperty('--brand--brand-paper', 'rgb(' + tone.join(',') + ')');
     }
+    // era photos pop in one by one as the gap panel comes on screen, and leave when it goes
+    gaps.forEach(function (g) {
+      var gx = g.offsetLeft - p * dist, on = gx < vw * 0.8 && gx + g.offsetWidth > vw * 0.1;
+      if (on === g.__on) return;
+      g.__on = on;
+      each(g.querySelectorAll('.is-era'), function (ph, i) {
+        setTimeout(function () { ph.classList.toggle('is-shown', on); }, on && !reduce ? i * 110 : 0);
+      });
+    });
     if (!reduce) items.forEach(function (it) {
       var x = it.offsetLeft - p * dist;
       if (x > vw || x + it.offsetWidth < 0) return;
@@ -2824,7 +2834,6 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       var i = 0;
       while (i < stops.length - 1 && stops[i + 1].x <= mid) i++;
       var a = stops[i], b = stops[i + 1] || a, f = b.x > a.x ? Math.min(Math.max((mid - a.x) / (b.x - a.x), 0), 1) : 0;
-      if (yearEl) showYear(mid < a.x ? a.year : Math.round(a.year + (b.year - a.year) * f));
       var on = mid < a.left ? -1 : f > 0.5 ? i + 1 : i;
       if (scrubFill) scrubFill.style.transform = 'scaleX(' + (mid < a.x ? 0 : (i + f) / Math.max(stops.length - 1, 1)).toFixed(4) + ')';
       stops.forEach(function (s, k) {
@@ -2834,13 +2843,6 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
         if (k === on) s.link.setAttribute('aria-current', 'step'); else s.link.removeAttribute('aria-current');
       });
     }
-  }
-  // Mundial has no tabular figures, so each digit gets a 1ch slot (the width of 0, its widest digit) and the year stops jittering
-  var shown = null;
-  function showYear(n) {
-    if (n === shown) return;
-    shown = n;
-    yearEl.innerHTML = String(n).split('').map(function (d) { return '<span style="display:inline-block;width:1ch;text-align:center">' + d + '</span>'; }).join('');
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
 
