@@ -5,9 +5,10 @@
    Wide only: [vci-history="year"] counts the years, [vci-history="scrub"] gets one jump link per year (cloned from [vci-history="scrub-link"])
    joined by [vci-history="scrub-line"], whose first child fills with progress; the one background starts white, is paper by 1908,
    then eases toward brand-200; each .history_dot fills (.is-filled) as the progress line reaches it; text lags the track a little,
-   and entries too tall for the screen get .is-long.
+   and entries with long text (or too tall for the screen) get .is-long.
    [vci-history="gap"] vci-history-after="1908" moves the gap panel after that year's entry. */
 (function () {
+  var LONG_TEXT = 800; // characters of body text past which an entry runs two columns
   var section = document.querySelector('[vci-history="section"]');
   if (!section) return;
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
@@ -170,11 +171,13 @@
       drawLine();
       return;
     }
-    // entries taller than the frame flow their text in two columns
+    // long entries flow their text in two columns: anything with a lot of body
+    // text, plus anything whose text would not fit the frame at this height
     items.forEach(function (it) { setLong(it, false); drift(it, 0); });
     items.forEach(function (it) {
-      var c = it.querySelector('.history_content'), cs = getComputedStyle(it);
-      if (c && c.offsetHeight > it.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) setLong(it, true);
+      var c = it.querySelector('.history_content'), b = it.querySelector('.history_body'), cs = getComputedStyle(it);
+      var wordy = b && b.textContent.trim().length > LONG_TEXT;
+      if (wordy || (c && c.offsetHeight > it.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))) setLong(it, true);
     });
     dist = Math.max(0, track.scrollWidth - frame.clientWidth);
     section.style.height = frame.offsetHeight + dist + 'px';
