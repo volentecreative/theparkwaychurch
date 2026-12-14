@@ -1,0 +1,84 @@
+<style>
+.m-sepia{filter:sepia(.45) contrast(.95)}
+.m-verse{max-width:40rem}
+.m-hero-intro{max-width:44rem}
+.section_page-hero.w-variant-bb19bb36-3d54-6718-8a45-80b11c08cd93{padding-left:0;padding-right:0}
+.page-hero_card.w-variant-bb19bb36-3d54-6718-8a45-80b11c08cd93{max-width:110rem;background:var(--brand--brand-100)}
+.m-sec{padding:var(--_layout---padding-section--medium) var(--_layout---padding-global);position:relative}
+.m-sec.is-large{padding-top:var(--_layout---padding-section--large);padding-bottom:var(--_layout---padding-section--large)}
+.m-sec.is-paper{background:var(--brand--brand-paper)}
+.m-sec.is-tint{background:var(--brand--brand-50)}
+.m-sec.is-dark{background:var(--brand--brand-900);color:var(--brand--brand-100);--_surface---text-01:var(--brand--brand-100);--_surface---link:var(--brand--brand-200);--_surface---text-02:var(--brand--brand-400);--_button---text:var(--brand--brand-900);--_button---fill:var(--brand--brand-200)}
+.m-sec.is-dark .heading-style-h2,.m-sec.is-dark .heading-style-h3,.m-sec.is-dark .heading-style-h4,.m-sec.is-dark .heading-style-h5,.m-sec.is-dark .heading-style-h1{color:#fff}
+.m-sec.is-dark .text-style-eyebrow{color:var(--brand--brand-300)}
+.m-stack{display:flex;flex-direction:column;gap:3rem}
+.m-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+.m-cols.is-3{grid-template-columns:repeat(3,1fr)}
+.m-cols.is-5{grid-template-columns:repeat(5,1fr)}
+.m-cols.is-wide-gap{gap:5rem}
+.m-cols.is-text{grid-template-columns:1fr 1.4fr}
+.m-card{display:flex;flex-direction:column;gap:1rem;background:var(--brand--brand-50);border-radius:1.5rem;padding:2.5rem;height:100%}
+.m-card.is-white{background:#fff}
+.m-card.is-outline{background:transparent;border:.0625rem solid var(--brand--brand-200)}
+.m-card.is-dark{background:var(--brand--brand-800);color:var(--brand--brand-100)}
+.m-card.is-span2{grid-column:span 2}
+.m-looks{grid-template-columns:2fr 1fr}.m-looks .m-card.is-span2{grid-column:auto}
+.m-card.is-span3{grid-column:span 3}
+.m-card .button{margin-top:auto}
+.m-icon{width:3.5rem;height:3.5rem;border-radius:50%;background:var(--brand--brand-100);display:grid;place-items:center;color:var(--brand--brand-800)}
+.m-icon svg{width:1.75rem;height:1.75rem}
+.m-icon.is-inverse{background:#ffffff26;color:#fff}
+.m-num{font-size:4.5rem;font-weight:100;line-height:1;color:var(--brand--brand-300)}
+.m-num.is-small{font-size:2.5rem}
+.m-sec.is-dark .m-num{color:var(--brand--brand-500)}
+.m-rich{display:flex;flex-direction:column;gap:1rem;max-width:40rem}
+.m-rich.is-wide{max-width:none}
+.m-rich p{margin:0;line-height:1.65}
+.m-bq{border-left:.125rem solid var(--brand--brand-300);padding-left:1.5rem;font-style:italic;color:var(--brand--brand-700)}
+.m-sticky{position:sticky;top:7rem;align-self:start}
+.m-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem}
+.m-tile{display:flex;flex-direction:column;gap:.75rem;padding:1.5rem;border-radius:1.25rem;background:#ffffff0f;border:.0625rem solid #ffffff1f;min-height:11rem}
+.m-tile .text-style-eyebrow{opacity:.7}
+.m-tile.is-light{background:#fff;border-color:var(--brand--brand-200)}
+.m-list{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem 4rem;margin:0;padding:0;list-style:none}
+.m-list li{display:flex;gap:1.25rem;align-items:flex-start;padding:1.25rem 0;border-top:.0625rem solid var(--brand--brand-200)}
+.m-list .m-num.is-small{min-width:3.5rem}
+.m-check{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--brand--brand-100);display:grid;place-items:center;color:var(--brand--brand-800)}
+.m-check svg{width:1rem;height:1rem}
+.m-cards3 .sundays-groups_card{min-height:30rem}
+.m-cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.m-split.is-flip .sundays-gatherings_image-wrapper{order:2}
+.m-split .sundays-gatherings_item{min-height:0}
+.sundays-gatherings_item.m-split{min-height:0}
+.m-split.is-wide .sundays-gatherings_grid{flex-direction:column;align-items:stretch}
+.m-split.is-wide .sundays-gatherings_image-wrapper{width:100%;aspect-ratio:16/8}
+.m-steps{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.m-steps .campus-map_callouts{gap:1.5rem}
+.m-steps .campus-map_callout{display:flex;gap:1rem;align-items:flex-start}
+.m-steps img,.m-img{width:100%;height:100%;object-fit:cover;border-radius:1.25rem;display:block}
+.m-photo{border-radius:1.25rem;overflow:hidden;aspect-ratio:4/3}
+.m-photo.is-tall{aspect-ratio:3/4}
+.m-quote-dark{background:var(--brand--brand-900);color:#fff;overflow:hidden}
+.m-quote-dark .text-color-brand{color:var(--brand--brand-200)}
+.m-quote-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22}
+.m-quote-dark .container-var{position:relative}
+.m-band{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.m-band.is-text-2{grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.m-word{font-family:'Aesthetics Script',serif;font-size:5rem;line-height:1;color:var(--brand--brand-600);text-transform:none;letter-spacing:0}
+.m-word.is-inverse{color:var(--brand--brand-200)}
+.m-ddd-row{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;padding:3rem 0}
+.m-ddd-row.is-flip .m-photo{order:2}
+.m-wideq{font-size:var(--_typography---font-size--h3);line-height:var(--_typography---line-height--h3);font-weight:100;max-width:60rem}
+.m-narrow{max-width:48rem;margin:0 auto}
+.m-center{text-align:center;align-items:center}
+.m-mini{display:flex;gap:1rem;align-items:center}
+.m-ddd-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.m-ddd-hero .m-card{align-items:flex-start}
+.m-gap-sm{gap:1.5rem}
+.m-links{display:flex;flex-direction:column;gap:.25rem;align-items:flex-start}
+.m-twocol{columns:2;column-gap:3rem}
+.m-twocol p{break-inside:avoid;margin:0 0 1em;line-height:1.65}
+.m-tbd{opacity:.5;font-size:.875rem}
+@media (max-width:991px){.m-cols,.m-cols.is-3,.m-cols.is-text,.m-tiles,.m-list,.m-cards3,.m-steps,.m-band,.m-ddd-row,.m-ddd-hero{grid-template-columns:1fr 1fr}.m-cols.is-5{grid-template-columns:repeat(3,1fr)}.m-card.is-span2,.m-card.is-span3{grid-column:span 2}.m-twocol{columns:1}.m-split .sundays-gatherings_image-wrapper{width:40%}}
+@media (max-width:767px){.m-looks,.m-cols,.m-cols.is-3,.m-cols.is-5,.m-cols.is-text,.m-tiles,.m-list,.m-cards3,.m-steps,.m-band,.m-ddd-row,.m-ddd-hero{grid-template-columns:1fr;gap:1.25rem}.m-card.is-span2,.m-card.is-span3{grid-column:auto}.m-ddd-row.is-flip .m-photo{order:0}.m-split .sundays-gatherings_grid{flex-direction:column;align-items:stretch}.m-split .sundays-gatherings_image-wrapper{width:100%;aspect-ratio:4/3}.m-split.is-flip .sundays-gatherings_image-wrapper{order:0}.m-word{font-size:3.5rem}.m-sticky{position:static}.m-card{padding:1.75rem}.m-tile{min-height:0}.page-hero_card.w-variant-bb19bb36-3d54-6718-8a45-80b11c08cd93{padding:8rem 1.25rem 2.5rem}}
+</style><section data-wf--page_hero--variant="photo" class="section_page-hero w-variant-54ec6ed8-29a6-f810-7e2e-952f937ef747"><div class="page-hero_card w-variant-54ec6ed8-29a6-f810-7e2e-952f937ef747"><div vci-parallax="True" class="page-hero_image-wrapper w-variant-54ec6ed8-29a6-f810-7e2e-952f937ef747"><img src="https://mock.local/p/Service/Worship/tpc-worship-21.jpg" loading="eager" alt="" class="page-hero_image"/></div><div aria-hidden="true" class="page-hero_overlay w-variant-54ec6ed8-29a6-f810-7e2e-952f937ef747"></div><div class="container-large"><div class="page-hero_content w-variant-54ec6ed8-29a6-f810-7e2e-952f937ef747"><h1 class="heading-style-h1">Beliefs</h1><p class="text-size-regular">We hold to the historic Christian faith: grounded in God’s Word and gladly united on what matters most.</p><p class="text-size-regular text-style-muted m-verse">[Key verse TBD]</p></div></div></div></section><section class="m-sec"><div class="container-large"><div class="m-cols"><div class="m-card"><div class="text-style-eyebrow">What we believe</div><h2 class="heading-style-h3">Statement of Faith</h2><p class="text-size-regular">At The Parkway Church, we embrace “the faith once for all delivered to the saints” (Jude 1:3). Our doctrine is grounded in God’s Word and evidenced in historic Christianity. Our Statement of Faith is a summary of what we believe, and it forms the guardrails for our teaching and preaching ministry. Our church values diversity: different backgrounds, ethnicities, life stages, even levels of spiritual maturity. When it comes to our central beliefs, however, we are gladly united.</p><p class="text-size-regular text-style-caption">Adapted from Hunsinger Lane Baptist, used with permission.</p><a data-wf--button--color="brand" href="#" class="button w-inline-block"><div data-wf--button_type--variant="secondary" class="button_type w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="button_shape"><path class="button_path w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0"></path></svg><span vci-icon="" aria-hidden="true" class="button_icon"></span><p class="button_label w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0">Read our Statement of Faith</p><div aria-hidden="true" class="button_underline w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0"><div class="button_underline-line"></div><div class="button_underline-line is-incoming"></div></div></div></a></div><div class="m-card is-white" style="border:.0625rem solid var(--brand--brand-200)"><div class="text-style-eyebrow">The good news</div><h2 class="heading-style-h3">The Gospel</h2><p class="text-size-regular">The gospel begins with a perfect God, infinitely worthy of our praise and obedience. Then comes the bad news: we’ve rebelled against this God, ruined his perfect world, and deserve his righteous judgment. But the message at the heart of the Christian faith is that God sent his Son, Jesus Christ, to bear that judgment in our place on the cross. Jesus took the penalty we deserved. So all who turn from sin, trust in Christ, and submit to his rule will live in the infinite joy of his presence forever.</p><a data-wf--button--color="brand" href="#" class="button w-inline-block"><div data-wf--button_type--variant="tertiary" class="button_type w-variant-efb32888-1185-ed98-b0bb-c200c0aa299c"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="button_shape"><path class="button_path w-variant-efb32888-1185-ed98-b0bb-c200c0aa299c"></path></svg><span vci-icon="" aria-hidden="true" class="button_icon"></span><p class="button_label w-variant-efb32888-1185-ed98-b0bb-c200c0aa299c">Read: The Gospel</p><div aria-hidden="true" class="button_underline w-variant-efb32888-1185-ed98-b0bb-c200c0aa299c"><div class="button_underline-line"></div><div class="button_underline-line is-incoming"></div></div></div></a></div></div></div></section><section class="section_sundays-photos"><div class="container-medium"><div class="sundays-photos_component"><div class="sundays-photos_grid"><div class="sundays-photos_item is-tall"><img src="https://mock.local/p/TEC/tpc-tec-21.jpg" loading="lazy" alt="" class="sundays-photos_image"/></div><div class="sundays-photos_item"><img src="https://mock.local/p/Service/Worship/tpc-worship-36.jpg" loading="lazy" alt="" class="sundays-photos_image"/></div><div class="sundays-photos_item"><img src="https://mock.local/p/Welcome/tpc-welcome-15.jpg" loading="lazy" alt="" class="sundays-photos_image"/></div></div></div></div></section><section class="section_cta" style="padding-top:0"><div class="container-var w-variant-6879bbcc-733d-fb14-574d-4d4ebe7dfa9b"><div class="container-var_slot"><div class="cta_component w-variant-867480b1-942d-796e-a617-646fcfdb6330" style="min-height:0"><div class="cta_content"><div class="section-header_component"><div class="section-header_content"><h2 class="heading-style-h2">Questions about what we believe?</h2><p class="text-size-regular">Our pastors would be glad to talk with you. You can also begin the membership process, where these convictions are worked through together in class.</p></div></div><div class="button-group"><a data-wf--button--color="light" href="/connect" class="button w-variant-1fdf6578-bc90-548e-e5d6-db3e19df4407 w-inline-block"><div data-wf--button_type--variant="primary" class="button_type"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="button_shape"><path class="button_path"></path></svg><span vci-icon="" aria-hidden="true" class="button_icon"></span><p class="button_label">Contact us</p><div aria-hidden="true" class="button_underline"><div class="button_underline-line"></div><div class="button_underline-line is-incoming"></div></div></div></a><a data-wf--button--color="light" href="#" class="button w-variant-1fdf6578-bc90-548e-e5d6-db3e19df4407 w-inline-block"><div data-wf--button_type--variant="secondary" class="button_type w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="button_shape"><path class="button_path w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0"></path></svg><span vci-icon="" aria-hidden="true" class="button_icon"></span><p class="button_label w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0">Membership</p><div aria-hidden="true" class="button_underline w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0"><div class="button_underline-line"></div><div class="button_underline-line is-incoming"></div></div></div></a></div></div></div></div></div></section><section class="section_quote"><div class="container-var"><div class="scripture-quote_component w-variant-9c68baaa-9b3e-ba9b-5fe0-e90fcb92b11e"><p class="text-size-regular">So Jesus said to the Jews who had believed him, “If you abide in my word, you are truly my disciples, and you will know the truth, and the truth will set you free.”</p><p class="text-size-regular text-weight-bold text-color-brand">John 8:31–32</p></div></div></section><section vci-reveal="true" data-wf--cta--variant="brand" class="section_cta"><div class="container-var w-variant-6879bbcc-733d-fb14-574d-4d4ebe7dfa9b"><div class="container-var_slot"><div class="cta_component"><div class="cta_content"><div class="section-header_component"><div class="section-header_content"><h2 class="heading-style-h2">We’d love to meet you</h2><p class="text-size-regular">Worship starts at 10:30am at 5600 Virginia Parkway in McKinney. Have a question before you come? Reach out anytime.</p></div></div><div class="button-group"><a data-wf--button--color="light" href="/connect" class="button w-variant-1fdf6578-bc90-548e-e5d6-db3e19df4407 w-inline-block"><div data-wf--button_type--variant="primary" class="button_type"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="button_shape"><path class="button_path"></path></svg><span vci-icon="" aria-hidden="true" class="button_icon"></span><p class="button_label">Connect</p><div aria-hidden="true" class="button_underline"><div class="button_underline-line"></div><div class="button_underline-line is-incoming"></div></div></div></a><a data-wf--button--color="light" href="https://www.google.com/maps/dir/?api=1&destination=5600+Virginia+Parkway%2C+McKinney%2C+TX+75070" class="button w-variant-1fdf6578-bc90-548e-e5d6-db3e19df4407 w-inline-block"><div data-wf--button_type--variant="secondary" class="button_type w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="button_shape"><path class="button_path w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0"></path></svg><span vci-icon="" aria-hidden="true" class="button_icon"></span><p class="button_label w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0">Get directions</p><div aria-hidden="true" class="button_underline w-variant-9782aa84-621e-dd75-5d13-5f48f5f55df0"><div class="button_underline-line"></div><div class="button_underline-line is-incoming"></div></div></div></a></div></div><div class="cta_image-wrap"><img src="https://cdn.prod.website-files.com/6ae39f44caeb8961bb5ee070/6b0f092fc976793f823d71b2_tpc-fellowship-06.jpg" loading="lazy" alt="" class="cta_image"/><div aria-hidden="true" class="cta_image-overlay"></div></div></div></div></div></section>
