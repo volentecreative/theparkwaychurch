@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.110. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.111. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -1944,7 +1944,7 @@
 })();
 
 /* ---- src/jump-spy.js ---- */
-/* Jump nav active state: inside [vci-jump="list"], the link whose #target was last passed (top above 40% of the screen) gets .is-current and aria-current; on the phone bar it is also scrolled into view sideways. */
+/* Jump nav active state: inside [vci-jump="list"], the link whose #target was last passed (top within 10rem of the top of the screen, so short sections are not skipped) gets .is-current and aria-current; on the phone bar it is also scrolled into view sideways. */
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll('[vci-jump="list"]'), function (list) {
     var items = [];
@@ -1957,7 +1957,7 @@
 
     function update() {
       queued = false;
-      var line = innerHeight * 0.4, next = null;
+      var line = 10 * parseFloat(getComputedStyle(document.documentElement).fontSize), next = null;
       items.forEach(function (it) { if (it.t.getBoundingClientRect().top <= line) next = it; });
       // past the end of the last gathering: nothing is current
       if (next === items[items.length - 1]) {
@@ -1984,7 +1984,9 @@
 
 /* ---- src/icon-morph.js ---- */
 /* Scroll-driven icon morph. A sticky <svg vci-morph="icon"> tweens between the mission marks as
-   [vci-morph="item"][vci-morph-shape="delight|display|declare"] blocks pass the middle of the screen.
+   the tops of [vci-morph="item"][vci-morph-shape="delight|display|declare"] blocks pass the middle of the screen.
+   Tops, not centres: each pillar takes over as its heading reaches mid-screen, so the items can be as tall as their
+   text (no padded min-height) and the last shape still lands while the icon is sticky.
    The svg needs as many <path> children as the shapes have (two). Snaps instead of tweening for reduced motion. */
 (function () {
   var SHAPES = {
@@ -2078,16 +2080,16 @@
   function update() {
     queued = false;
     var mid = window.innerHeight / 2;
-    var centers = items.map(function (el) { var r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+    var tops = items.map(function (el) { return el.getBoundingClientRect().top; });
     var i = 0;
-    while (i < centers.length - 1 && mid > centers[i + 1]) i++;
+    while (i < tops.length - 1 && mid > tops[i + 1]) i++;
     var t = 0;
-    if (i < centers.length - 1 && mid > centers[i]) t = (mid - centers[i]) / (centers[i + 1] - centers[i]);
+    if (i < tops.length - 1 && mid > tops[i]) t = (mid - tops[i]) / (tops[i + 1] - tops[i]);
     t = Math.min(Math.max(t, 0), 1);
-    var nearest = t < 0.5 ? i : Math.min(i + 1, centers.length - 1);
+    var nearest = t < 0.5 ? i : Math.min(i + 1, tops.length - 1);
     setCurrent(nearest);
     if (reduce) draw(nearest, nearest, 0);
-    else draw(i, Math.min(i + 1, centers.length - 1), ease(t));
+    else draw(i, Math.min(i + 1, tops.length - 1), ease(t));
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
   addEventListener('scroll', queue, { passive: true });

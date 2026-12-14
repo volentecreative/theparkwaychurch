@@ -1,5 +1,7 @@
 /* Scroll-driven icon morph. A sticky <svg vci-morph="icon"> tweens between the mission marks as
-   [vci-morph="item"][vci-morph-shape="delight|display|declare"] blocks pass the middle of the screen.
+   the tops of [vci-morph="item"][vci-morph-shape="delight|display|declare"] blocks pass the middle of the screen.
+   Tops, not centres: each pillar takes over as its heading reaches mid-screen, so the items can be as tall as their
+   text (no padded min-height) and the last shape still lands while the icon is sticky.
    The svg needs as many <path> children as the shapes have (two). Snaps instead of tweening for reduced motion. */
 (function () {
   var SHAPES = {
@@ -93,16 +95,16 @@
   function update() {
     queued = false;
     var mid = window.innerHeight / 2;
-    var centers = items.map(function (el) { var r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+    var tops = items.map(function (el) { return el.getBoundingClientRect().top; });
     var i = 0;
-    while (i < centers.length - 1 && mid > centers[i + 1]) i++;
+    while (i < tops.length - 1 && mid > tops[i + 1]) i++;
     var t = 0;
-    if (i < centers.length - 1 && mid > centers[i]) t = (mid - centers[i]) / (centers[i + 1] - centers[i]);
+    if (i < tops.length - 1 && mid > tops[i]) t = (mid - tops[i]) / (tops[i + 1] - tops[i]);
     t = Math.min(Math.max(t, 0), 1);
-    var nearest = t < 0.5 ? i : Math.min(i + 1, centers.length - 1);
+    var nearest = t < 0.5 ? i : Math.min(i + 1, tops.length - 1);
     setCurrent(nearest);
     if (reduce) draw(nearest, nearest, 0);
-    else draw(i, Math.min(i + 1, centers.length - 1), ease(t));
+    else draw(i, Math.min(i + 1, tops.length - 1), ease(t));
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
   addEventListener('scroll', queue, { passive: true });
