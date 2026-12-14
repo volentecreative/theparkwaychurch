@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.118. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.119. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -1946,7 +1946,8 @@
 })();
 
 /* ---- src/hover-highlight.js ---- */
-/* Gliding hover highlight for option lists: [vci-highlight="glide"] moves to the hovered option inside [vci-highlight="list"]; also rotates the dropdown chevron (.is-open). */
+/* Gliding hover highlight for option lists: [vci-highlight="glide"] moves to the hovered option inside [vci-highlight="list"]; also rotates the dropdown chevron (.is-open).
+   The current option (.is-current) is never taken over: it keeps its own fill, and over it the glide fades out, then drops back in on the next option. */
 (function () {
   var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
@@ -1969,19 +1970,21 @@
       place(el, !!lit);
       lit = el;
       hl.classList.add('is-active');
-      Array.prototype.forEach.call(opts(), function (o) { o.classList.add('is-glide'); });
+      Array.prototype.forEach.call(opts(), function (o) { o.classList.toggle('is-glide', !o.classList.contains('is-current')); });
+    }
+    function off() {
+      lit = null;
+      hl.classList.remove('is-active');
+      Array.prototype.forEach.call(opts(), function (o) { o.classList.remove('is-glide'); });
     }
     function hide() {
-      timer = setTimeout(function () {
-        lit = null;
-        hl.classList.remove('is-active');
-        Array.prototype.forEach.call(opts(), function (o) { o.classList.remove('is-glide'); });
-      }, 60);
+      timer = setTimeout(off, 60);
     }
     list.addEventListener('pointerover', function (e) {
       if (!(e.pointerType === 'mouse' || (fine && fine.matches))) return;
       var o = e.target.closest('label, a');
-      if (o && list.contains(o)) show(o);
+      if (!o || !list.contains(o)) return;
+      if (o.classList.contains('is-current')) { clearTimeout(timer); off(); } else show(o);
     });
     list.addEventListener('pointerleave', hide);
 
