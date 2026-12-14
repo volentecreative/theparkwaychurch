@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.117. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.118. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -1996,7 +1996,7 @@
 })();
 
 /* ---- src/jump-spy.js ---- */
-/* Jump nav active state: inside [vci-jump="list"], the link whose #target was last passed (top within 10rem of the top of the screen, so short sections are not skipped) gets .is-current and aria-current; on the phone bar it is also scrolled into view sideways.
+/* Jump nav active state: inside [vci-jump="list"], the link whose #target was last passed (top within 10rem of the top of the screen, so short sections are not skipped) gets .is-current and aria-current; on the phone bar it is also scrolled into view sideways, and in a desktop list that scrolls (short screens) up or down.
    Phone menu: when the nav also holds [vci-jump="toggle"], its [vci-jump="num"] and [vci-jump="label"] mirror the current link (first child, last child), and the list sits in a narthex drawer (vci-modal="drawer") that closes when a link is tapped. */
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll('[vci-jump="list"]'), function (list) {
@@ -2052,9 +2052,12 @@
       if (!cur) return;
       cur.a.classList.add('is-current');
       cur.a.setAttribute('aria-current', 'location');
+      var r = cur.a.getBoundingClientRect(), f = list.getBoundingClientRect();
       if (!drawer && list.scrollWidth > list.clientWidth) {
-        var r = cur.a.getBoundingClientRect(), f = list.getBoundingClientRect();
         list.scrollTo({ left: list.scrollLeft + r.left - f.left - (f.width - r.width) / 2, behavior: 'smooth' });
+      } else if (list.scrollHeight > list.clientHeight && (r.top < f.top || r.bottom > f.bottom)) {
+        // desktop list taller than a short screen scrolls inside itself: keep the current link in it
+        list.scrollTo({ top: list.scrollTop + r.top - f.top - (f.height - r.height) / 2, behavior: 'smooth' });
       }
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
