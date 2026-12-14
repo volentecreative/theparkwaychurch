@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.115. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.116. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -2632,7 +2632,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
    Each entry's year (.history_year) sits large and faint behind its text. Wide only: [vci-history="scrub"] gets one jump link per year (cloned from [vci-history="scrub-link"])
    joined by [vci-history="scrub-line"], whose first child fills with progress; the one background starts white, is paper by 1908,
    then eases toward brand-200; each .history_dot fills (.is-filled) as the progress line reaches it; text lags the track a little,
-   and entries with long text (or too tall for the screen) get .is-long.
+   and entries with long text (or too tall for the screen) get .is-long: their later paragraphs move to .history_content.is-more, after the photos.
    [vci-history="gap"] vci-history-after="1908" moves the gap panel after that year's entry; its era photos
    (.history_image-wrapper.is-era) get .is-shown one at a time, oldest first, as the panel crosses the screen.
    [vci-history="line-start"] marks where the line begins (the intro's date label); without it the line starts at the left edge. */
@@ -2835,13 +2835,32 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     update();
   }
   function setLong(it, on) {
+    if (!on) split(it, false);
     it.classList.toggle('is-long', on);
     each(it.querySelectorAll('[class*="history_"]'), function (el) { el.classList.toggle('is-long', on); });
+    if (on) split(it, true);
+  }
+  // long entries: the second half of the paragraphs moves to .history_content.is-more, which sits after the photos
+  function split(it, on) {
+    var b = it.querySelector('.history_body');
+    if (!on) {
+      if (it.__more) { each(it.__more.querySelectorAll('.history_body > *'), function (el) { b.appendChild(el); }); it.__more.remove(); it.__more = null; }
+      return;
+    }
+    if (it.__more || !b || b.children.length < 2) return;
+    var ps = Array.prototype.slice.call(b.children), half = b.textContent.length / 2, run = 0, at = ps.length - 1;
+    for (var i = 0; i < ps.length - 1; i++) { run += ps[i].textContent.length; if (run >= half) { at = i + 1; break; } }
+    var more = document.createElement('div'), body = document.createElement('div');
+    more.className = 'history_content is-more';
+    body.className = 'history_body w-richtext';
+    ps.slice(at).forEach(function (el) { body.appendChild(el); });
+    more.appendChild(body);
+    it.appendChild(more);
+    it.__more = more;
   }
   // text lags the track a little and its big year lags more; photos run ahead of it, and each photo stacked above another runs further ahead
   function drift(it, o) {
-    var text = it.querySelector('.history_content');
-    if (text) text.style.translate = o ? (o * -24).toFixed(1) + 'px 0' : '';
+    each(it.querySelectorAll('.history_content'), function (text) { text.style.translate = o ? (o * -24).toFixed(1) + 'px 0' : ''; });
     // the big faint year sits furthest back: it lags more than the text it belongs to
     var year = it.querySelector('.history_year');
     if (year) year.style.translate = o ? (o * -56).toFixed(1) + 'px 0' : '';
