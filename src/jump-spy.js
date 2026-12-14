@@ -1,4 +1,5 @@
-/* Jump nav active state: inside [vci-jump="list"], the link whose #target was last passed (top within 10rem of the top of the screen, so short sections are not skipped) gets .is-current and aria-current; on the phone bar it is also scrolled into view sideways. */
+/* Jump nav active state: inside [vci-jump="list"], the link whose #target was last passed (top within 10rem of the top of the screen, so short sections are not skipped) gets .is-current and aria-current; on the phone bar it is also scrolled into view sideways.
+   Phone menu: when the nav also holds [vci-jump="toggle"], its [vci-jump="num"] and [vci-jump="label"] mirror the current link (first child, last child), and the list sits in a narthex drawer (vci-modal="drawer") that closes when a link is tapped. */
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll('[vci-jump="list"]'), function (list) {
     var items = [];
@@ -8,6 +9,31 @@
     });
     if (!items.length) return;
     var cur = null, queued = false;
+    var nav = list.closest('nav') || list.parentNode;
+    var toggle = nav.querySelector('[vci-jump="toggle"]');
+    var num = toggle && toggle.querySelector('[vci-jump="num"]');
+    var label = toggle && toggle.querySelector('[vci-jump="label"]');
+    var drawer = list.closest('[vci-modal="drawer"]');
+
+    function mirror(it) {
+      if (!toggle) return;
+      var kids = it.a.children;
+      if (num && kids.length > 1) num.textContent = kids[0].textContent.trim();
+      if (label) label.textContent = (kids.length ? kids[kids.length - 1] : it.a).textContent.trim();
+    }
+    function inDrawer() { return drawer && drawer.getAttribute('vci-modal-state') === 'open'; }
+    if (drawer) {
+      list.addEventListener('click', function (e) {
+        if (e.target.closest('a[href^="#"]') && inDrawer() && window.vci && vci.modal) vci.modal.close(drawer, false);
+      });
+      drawer.addEventListener('vci:modal:open', function () {
+        requestAnimationFrame(function () {
+          if (!cur) return;
+          var r = cur.a.getBoundingClientRect(), f = list.getBoundingClientRect();
+          list.scrollTop += r.top - f.top - (f.height - r.height) / 2;
+        });
+      });
+    }
 
     function update() {
       queued = false;
@@ -21,10 +47,11 @@
       if (next === cur) return;
       if (cur) { cur.a.classList.remove('is-current'); cur.a.removeAttribute('aria-current'); }
       cur = next;
+      mirror(cur || items[0]);
       if (!cur) return;
       cur.a.classList.add('is-current');
       cur.a.setAttribute('aria-current', 'location');
-      if (list.scrollWidth > list.clientWidth) {
+      if (!drawer && list.scrollWidth > list.clientWidth) {
         var r = cur.a.getBoundingClientRect(), f = list.getBoundingClientRect();
         list.scrollTo({ left: list.scrollLeft + r.left - f.left - (f.width - r.width) / 2, behavior: 'smooth' });
       }
