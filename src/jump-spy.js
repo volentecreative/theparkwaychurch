@@ -26,6 +26,7 @@
       list.addEventListener('click', function (e) {
         if (e.target.closest('a[href^="#"]') && inDrawer() && window.vci && vci.modal) vci.modal.close(drawer, false);
       });
+      drawer.addEventListener('vci:modal:close', function () { queue(); });
       drawer.addEventListener('vci:modal:open', function () {
         requestAnimationFrame(function () {
           if (!cur) return;
@@ -37,6 +38,8 @@
 
     function update() {
       queued = false;
+      // the open drawer locks page scroll, which would read as "nothing passed"
+      if (inDrawer()) return;
       var line = 10 * parseFloat(getComputedStyle(document.documentElement).fontSize), next = null;
       items.forEach(function (it) { if (it.t.getBoundingClientRect().top <= line) next = it; });
       // past the end of the last gathering: nothing is current

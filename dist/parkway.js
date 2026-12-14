@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.113. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.114. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -218,7 +218,8 @@
 })();
 
 /* ---- src/nav-scroll.js ---- */
-/* Sticky .nav_component: leaves with the page on scroll down, .is-hidden holds it out; returns on scroll up, top, focus, or pointer rest (desktop). */
+/* Sticky .nav_component: leaves with the page on scroll down, .is-hidden holds it out; returns on scroll up, top, focus, or pointer rest (desktop).
+   Publishes --nav-shown on <html>: how many px of the header currently cover the top of the screen, so other sticky bars can sit below it. */
 (function () {
   var nav = document.querySelector('.nav_component');
   if (!nav) return;
@@ -230,11 +231,17 @@
   });
   // Scrolling down, out = px moved up so far (inline, no transition); once fully out, .is-hidden takes over.
   var out = 0;
+  function shown() {
+    var full = nav.offsetHeight + (parseFloat(getComputedStyle(nav).top) || 0);
+    var px = nav.classList.contains('is-hidden') ? 0 : Math.max(full - out, 0);
+    document.documentElement.style.setProperty('--nav-shown', px + 'px');
+  }
   function push(px) {
     out = Math.min(Math.max(px, 0), nav.offsetHeight);
     if (out >= nav.offsetHeight) { hide(true); return; }
     nav.style.transition = 'none';
     nav.style.transform = 'translateY(' + -out + 'px)';
+    shown();
   }
   function hide(on) {
     if (!on) {
@@ -242,13 +249,14 @@
       nav.style.transform = '';
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) nav.style.transition = '';
     }
-    if (on === nav.classList.contains('is-hidden')) return;
+    if (on === nav.classList.contains('is-hidden')) { shown(); return; }
     if (on) { out = nav.offsetHeight; nav.style.transform = ''; }
     nav.classList.toggle('is-hidden', on);
     if (on && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       nav.offsetWidth; // flush so the class applies with the glide off
       nav.style.transition = '';
     }
+    shown();
     if (on) Array.prototype.forEach.call(nav.querySelectorAll('.w-dropdown-list.w--open'), function (l) {
       var dd = l.parentElement;
       if (!dd.contains(document.activeElement) && window.jQuery) jQuery(dd).triggerHandler('w-close');
@@ -269,6 +277,8 @@
     else if (travel < -6 || y <= 0) hide(false);
   }, { passive: true });
   nav.addEventListener('focusin', function () { hide(false); });
+  shown();
+  addEventListener('resize', shown);
 
   // Desktop: scrolling moves the header from under a still pointer, so Webflow never sees the leave.
   // Close open dropdowns not hovered or focused; the wait avoids closing while crossing the tab/panel gap.
@@ -1972,6 +1982,7 @@
       list.addEventListener('click', function (e) {
         if (e.target.closest('a[href^="#"]') && inDrawer() && window.vci && vci.modal) vci.modal.close(drawer, false);
       });
+      drawer.addEventListener('vci:modal:close', function () { queue(); });
       drawer.addEventListener('vci:modal:open', function () {
         requestAnimationFrame(function () {
           if (!cur) return;
@@ -1983,6 +1994,8 @@
 
     function update() {
       queued = false;
+      // the open drawer locks page scroll, which would read as "nothing passed"
+      if (inDrawer()) return;
       var line = 10 * parseFloat(getComputedStyle(document.documentElement).fontSize), next = null;
       items.forEach(function (it) { if (it.t.getBoundingClientRect().top <= line) next = it; });
       // past the end of the last gathering: nothing is current
