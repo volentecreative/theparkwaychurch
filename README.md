@@ -24,6 +24,7 @@ measurements and mobile menu) still comes from
 | `src/accordion-highlight.js` | Gliding hover highlight on accordion questions, same as the nav's (see below). |
 | `src/directions-menu.js` | Directions: the footer's narthex drawer (`vci-modal-key="directions"`, Google/Apple Maps). Phones: narthex modal runs it as a bottom sheet. 768px+: this file shows it as a menu centred under the clicked button (`.is-open`). Triggers are buttons with Open Modal = `directions`. |
 | `src/form-submit.js` | Lets a button component (in `[vci-form="submit"]`) submit its form through the hidden native submit button. Used on /connect. |
+| `src/checklist.js` | `[vci-checklist]` (checklist component): bullet lists in its rich text show as checkmarks. Each li gets `checklist_icon` (Lucide check, stroke matched to the text's stem weight) and `checklist_text`; the ul gets `checklist_list`, each li `checklist_item`. Style those classes in Webflow. The Designer canvas still shows plain bullets. |
 | `src/seasons.js` | Swaps `vci-season="name"` text for the current season, from the Seasons CMS collection. |
 | `src/events-calendar.js` | Month calendar on /events, built from the Events Collection List (see below). |
 | `src/script-draw.js` | Trim-path write-on for `.text-style-script` lettering. |
