@@ -1,4 +1,4 @@
-/* Jump nav active state: inside [vci-jump="list"], the link whose #target was last passed (top above 40% of the screen) gets .is-current and aria-current; on the phone bar it is also scrolled into view sideways. */
+/* Jump nav active state: inside [vci-jump="list"], the link whose #target was last passed (top within 10rem of the top of the screen, so short sections are not skipped) gets .is-current and aria-current; on the phone bar it is also scrolled into view sideways. */
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll('[vci-jump="list"]'), function (list) {
     var items = [];
@@ -11,7 +11,7 @@
 
     function update() {
       queued = false;
-      var line = innerHeight * 0.4, next = null;
+      var line = 10 * parseFloat(getComputedStyle(document.documentElement).fontSize), next = null;
       items.forEach(function (it) { if (it.t.getBoundingClientRect().top <= line) next = it; });
       // past the end of the last gathering: nothing is current
       if (next === items[items.length - 1]) {
