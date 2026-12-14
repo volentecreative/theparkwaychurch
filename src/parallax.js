@@ -2,7 +2,7 @@
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var RATE = 0.15; // must stay <= the 15% of extra image height built in Webflow
-  // looked up per frame: depth-parallax.js may swap <img> for <img-auto-parallax>
+  // looked up per frame
   var MEDIA = 'img-auto-parallax, img, picture, video';
   function media(it) { return it.el.querySelector(MEDIA); }
   var items = Array.prototype.map.call(document.querySelectorAll('[vci-parallax="true" i]'), function (el) {
