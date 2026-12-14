@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.114. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.115. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -2634,7 +2634,8 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
    then eases toward brand-200; each .history_dot fills (.is-filled) as the progress line reaches it; text lags the track a little,
    and entries with long text (or too tall for the screen) get .is-long.
    [vci-history="gap"] vci-history-after="1908" moves the gap panel after that year's entry; its era photos
-   (.history_image-wrapper.is-era) get .is-shown one after another as the panel scrolls into view. */
+   (.history_image-wrapper.is-era) get .is-shown one at a time, oldest first, as the panel crosses the screen.
+   [vci-history="line-start"] marks where the line begins (the intro's date label); without it the line starts at the left edge. */
 (function () {
   var LONG_TEXT = 800; // characters of body text past which an entry runs two columns
   var section = document.querySelector('[vci-history="section"]');
@@ -2739,6 +2740,9 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     if (!path) return;
     if (!wide.matches) { track.classList.remove('is-drawn'); return; }
     var t = track.getBoundingClientRect(), R = 24, cy = null, d = '';
+    // [vci-history="line-start"] (the intro's "1904 – Today"): the line begins just past it instead of at the left edge
+    var start = track.querySelector('[vci-history="line-start"]'), sr = start && start.getBoundingClientRect();
+    if (sr && sr.width) { cy = sr.top + sr.height / 2 - t.top; d = 'M' + (sr.right - t.left + 16).toFixed(1) + ' ' + cy.toFixed(1); }
     each(track.querySelectorAll('.history_dot'), function (dot) {
       var r = dot.getBoundingClientRect();
       if (!r.width) return;
@@ -2794,6 +2798,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       section.style.height = track.style.transform = '';
       section.style.removeProperty('--brand--brand-paper');
       items.forEach(function (it) { setLong(it, false); drift(it, 0); });
+      gaps.forEach(function (g) { drift(g, 0); });
       if (bar) bar.style.transform = '';
       dist = 0;
       drawLine();
@@ -2833,10 +2838,16 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     it.classList.toggle('is-long', on);
     each(it.querySelectorAll('[class*="history_"]'), function (el) { el.classList.toggle('is-long', on); });
   }
-  // text lags the track a little (photos stay put)
+  // text lags the track a little and its big year lags more; photos run ahead of it, and each photo stacked above another runs further ahead
   function drift(it, o) {
     var text = it.querySelector('.history_content');
     if (text) text.style.translate = o ? (o * -24).toFixed(1) + 'px 0' : '';
+    // the big faint year sits furthest back: it lags more than the text it belongs to
+    var year = it.querySelector('.history_year');
+    if (year) year.style.translate = o ? (o * -56).toFixed(1) + 'px 0' : '';
+    each(it.querySelectorAll('.history_image-wrapper'), function (w, i) {
+      w.style.translate = o ? (o * (48 + i * 40)).toFixed(1) + 'px 0' : '';
+    });
   }
   function update() {
     queued = false;
@@ -2858,16 +2869,16 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
       } else tone = mix(paper, sage, p);
       section.style.setProperty('--brand--brand-paper', 'rgb(' + tone.join(',') + ')');
     }
-    // era photos pop in one by one as the gap panel comes on screen, and leave when it goes
+    // era photos stack in one by one, oldest first, as the gap panel crosses the screen, so the pile grows with the years
     gaps.forEach(function (g) {
-      var gx = g.offsetLeft - p * dist, on = gx < vw * 0.8 && gx + g.offsetWidth > vw * 0.1;
-      if (on === g.__on) return;
-      g.__on = on;
-      each(g.querySelectorAll('.is-era'), function (ph, i) {
-        setTimeout(function () { ph.classList.toggle('is-shown', on); }, on && !reduce ? i * 110 : 0);
-      });
+      var gx = g.offsetLeft - p * dist, photos = g.querySelectorAll('.is-era'), n = photos.length;
+      var f = Math.min(Math.max((vw * 0.95 - gx) / (vw * 0.45 + g.offsetWidth * 0.5), 0), 1);
+      var count = gx + g.offsetWidth < 0 ? n : Math.round(f * n);
+      if (count === g.__count) return;
+      g.__count = count;
+      each(photos, function (ph, i) { ph.classList.toggle('is-shown', i < count); });
     });
-    if (!reduce) items.forEach(function (it) {
+    if (!reduce) items.concat(gaps).forEach(function (it) {
       var x = it.offsetLeft - p * dist;
       if (x > vw || x + it.offsetWidth < 0) return;
       drift(it, Math.min(Math.max((x + it.offsetWidth / 2 - vw / 2) / vw, -1), 1));
