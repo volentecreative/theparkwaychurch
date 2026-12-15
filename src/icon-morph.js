@@ -20,17 +20,9 @@
   };
   var N = 160; // sample points per path
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var icon = document.querySelector('[vci-morph="icon"]');
-  var items = Array.prototype.slice.call(document.querySelectorAll('[vci-morph="item"]'));
-  if (!icon || items.length < 2) return;
-  var targets = Array.prototype.slice.call(icon.querySelectorAll('path'));
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Sample each shape into N evenly spaced points per path, in an offscreen svg so lengths resolve.
-  var probe = document.createElementNS(SVG_NS, 'svg');
-  probe.setAttribute('aria-hidden', 'true');
-  probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-  document.body.appendChild(probe);
+  var probe, sampled;
   // Even samples miss the corners and cut across them, so sample densely, find the sharp turns, and pin the
   // nearest even sample to each exact corner. Keeps the point count equal across shapes (needed to tween).
   var DENSE = 1600, K = 4, CORNER = Math.PI / 6; // 30 degrees
@@ -65,9 +57,17 @@
     }
     return pts;
   }
-  var sampled = {};
-  Object.keys(SHAPES).forEach(function (k) { sampled[k] = SHAPES[k].map(sample); });
-  document.body.removeChild(probe);
+  function sampleAll() {
+    if (sampled) return sampled;
+    probe = document.createElementNS(SVG_NS, 'svg');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    document.body.appendChild(probe);
+    sampled = {};
+    Object.keys(SHAPES).forEach(function (k) { sampled[k] = SHAPES[k].map(sample); });
+    document.body.removeChild(probe);
+    return sampled;
+  }
 
   // Rotate (and maybe reverse) b's points so each lands near its partner in a: keeps the tween from twisting.
   function align(a, b) {
@@ -87,31 +87,38 @@
     for (var i = 0; i < N; i++) out.push(best.seq[(i + best.off) % N]);
     return out;
   }
-  // Build the ordered list of shapes the items ask for, each aligned to the one before it.
-  var order = items.map(function (el) { return el.getAttribute('vci-morph-shape'); });
-  var frames = [];
-  order.forEach(function (key, idx) {
-    var paths = sampled[key] || sampled[order[0]];
-    frames.push(idx === 0 ? paths : paths.map(function (pts, pi) { return align(frames[idx - 1][pi], pts); }));
-  });
-
   function toPath(pts) {
     var d = 'M' + pts[0][0].toFixed(2) + ',' + pts[0][1].toFixed(2);
     for (var i = 1; i < N; i++) d += 'L' + pts[i][0].toFixed(2) + ',' + pts[i][1].toFixed(2);
     return d + 'Z';
   }
-  function ease(t) { return t * t * (3 - 2 * t); }
-  var lastKey = '';
-  function draw(a, b, t) {
-    var key = a + ':' + b + ':' + t.toFixed(3);
-    if (key === lastKey) return;
-    lastKey = key;
-    targets.forEach(function (path, pi) {
-      var A = frames[a][pi], B = frames[b][pi], pts = [];
-      for (var i = 0; i < N; i++) pts.push([A[i][0] + (B[i][0] - A[i][0]) * t, A[i][1] + (B[i][1] - A[i][1]) * t]);
-      path.setAttribute('d', toPath(pts));
+  // Returns draw(a, b, t): the svg's paths tweened t of the way from shape order[a] to order[b].
+  function makeMorph(icon, order) {
+    var all = sampleAll(), frames = [], lastKey = '';
+    var targets = Array.prototype.slice.call(icon.querySelectorAll('path'));
+    order.forEach(function (key, idx) {
+      var paths = all[key] || all[order[0]];
+      frames.push(idx === 0 ? paths : paths.map(function (pts, pi) { return align(frames[idx - 1][pi], pts); }));
     });
+    return function draw(a, b, t) {
+      var key = a + ':' + b + ':' + t.toFixed(3);
+      if (key === lastKey) return;
+      lastKey = key;
+      targets.forEach(function (path, pi) {
+        var A = frames[a][pi], B = frames[b][pi], pts = [];
+        for (var i = 0; i < N; i++) pts.push([A[i][0] + (B[i][0] - A[i][0]) * t, A[i][1] + (B[i][1] - A[i][1]) * t]);
+        path.setAttribute('d', toPath(pts));
+      });
+    };
   }
+  window.vciMorph = makeMorph;
+
+  var icon = document.querySelector('[vci-morph="icon"]');
+  var items = Array.prototype.slice.call(document.querySelectorAll('[vci-morph="item"]'));
+  if (!icon || items.length < 2) return;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var draw = makeMorph(icon, items.map(function (el) { return el.getAttribute('vci-morph-shape'); }));
+  function ease(t) { return t * t * (3 - 2 * t); }
   function setCurrent(i) {
     items.forEach(function (el, j) { el.classList.toggle('is-current', j === i); });
   }
