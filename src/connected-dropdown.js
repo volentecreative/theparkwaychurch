@@ -18,6 +18,8 @@
     var svg = dd.querySelector('[vci-dropdown="shape"]');
     if (!toggle || !list || !svg) return;
     var paths = svg.querySelectorAll('path');
+    function fold() { svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); } // an unsized svg is 300px wide and widens the page
+    fold();
     var radius = parseFloat(getComputedStyle(list).borderBottomLeftRadius) || 20;
     var stroke = parseFloat(getComputedStyle(paths[paths.length - 1]).strokeWidth) || 0; // the line path is last
     var c = { dd: dd, toggle: toggle, list: list, open: false, connected: false, p: 0, from: 0, to: 0, start: 0, raf: 0,
@@ -124,6 +126,7 @@
         connect(false);
         setPaths('');
         svg.style.overflow = '';
+        fold();
       }
     }
     function run(from, to) {
