@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.120. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.121. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -3007,7 +3007,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Document order: a card is seen before its contents, which are then skipped as nested.
-  var CARDS = '.w-dyn-item,[class$="_card"],[class*="_card "],[class*="-card"],[class$="_item"],[class*="_item "]';
+  var CARDS = '.w-dyn-item,.card_component,[class$="_card"],[class*="_card "],[class*="-card"],[class$="_item"],[class*="_item "]';
   var DEFAULTS = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,.button,.w-button';
   var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,.nav_component,.text-style-script,[data-w-id]';
   var EASE = 'cubic-bezier(.2,.7,.2,1)', RISE = '0 1rem', STAGGER = 70, MAX_STAGGER = 5;
