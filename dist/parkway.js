@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.127. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.128. Built from src/, do not edit. */
 /* ---- src/announcement.js ---- */
 /* Announcement bar [vci-announcement="bar"]: sets --announcement-height (nav's sticky offset); removed with 0 when empty. */
 (function () {
@@ -2213,7 +2213,7 @@
       });
     };
   }
-  window.vciMorph = makeMorph;
+  window.vciMarks = SHAPES; // scroll-story.js draws the marks inline
 
   var icon = document.querySelector('[vci-morph="icon"]');
   var items = Array.prototype.slice.call(document.querySelectorAll('[vci-morph="item"]'));
@@ -2248,15 +2248,14 @@
 
 /* ---- src/scroll-story.js ---- */
 /* Scroll story. A tall [vci-story="component"] section holds a sticky view: as it scrolls, the words of
-   [vci-story="statement"] fill in from faint to full. When the fill reaches the word named by a
-   [vci-story="step"]'s vci-story-key (e.g. "delight"), that step shows, its children cascade in, and
-   [vci-story="icon"] morphs to the shape of the same name (icon-morph.js, loaded first, provides vciMorph).
-   Each step gets an equal share of the scroll. Reduced motion: words still fill; no tweens or cascade. */
+   [vci-story="statement"] fill in from faint to full. Each [vci-story="step"]'s vci-story-key names a word
+   (e.g. "delight"); the matching mark (icon-morph.js, loaded first, provides vciMarks) is drawn inline before
+   that word, and when the fill reaches it that step shows and its children cascade in.
+   Each step gets an equal share of the scroll. Reduced motion: words still fill; no cascade. */
 (function () {
   var root = document.querySelector('[vci-story="component"]');
   if (!root) return;
   var statement = root.querySelector('[vci-story="statement"]');
-  var icon = root.querySelector('[vci-story="icon"]');
   var steps = Array.prototype.slice.call(root.querySelectorAll('[vci-story="step"]'));
   if (!statement || !steps.length) return;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2282,13 +2281,35 @@
     });
   })(statement);
 
+  // Draw each step's mark inline before its key word, kept on the same line, and fill it with that word.
+  var SVG_NS = 'http://www.w3.org/2000/svg', marks = window.vciMarks || {};
+  function keyOf(span) { return span.textContent.toLowerCase().replace(/[^a-z]/g, ''); }
+  steps.forEach(function (el) {
+    var k = (el.getAttribute('vci-story-key') || '').toLowerCase(), paths = marks[k];
+    var i = words.findIndex(function (w) { return keyOf(w) === k; });
+    if (!paths || i < 0) return;
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '-1 -1 27.56 26.56');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.7');
+    svg.style.cssText = 'height:.9em;width:auto;vertical-align:-.08em;overflow:visible;transition:opacity .25s linear';
+    paths.forEach(function (d) {
+      var p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    });
+    words[i].parentNode.insertBefore(svg, words[i]);
+    words[i].parentNode.insertBefore(document.createTextNode('\u00a0'), words[i]);
+    words.splice(i, 0, svg);
+  });
+
   // The word each step waits for, and the scroll anchors: a quick fill up to the first key word,
   // then an equal share of the scroll per step.
   var keys = steps.map(function (el) { return (el.getAttribute('vci-story-key') || '').toLowerCase(); });
   var at = keys.map(function (k) {
-    for (var i = 0; i < words.length; i++) {
-      if (words[i].textContent.toLowerCase().replace(/[^a-z]/g, '') === k) return i;
-    }
+    for (var i = 0; i < words.length; i++) if (keyOf(words[i]) === k) return i;
     return Math.round(words.length * 0.5);
   });
   var n = steps.length, A = [[0, 0]];
@@ -2301,22 +2322,6 @@
     }
     return words.length;
   }
-
-  // Icon morph: a short timed tween to the step's shape (snaps for reduced motion).
-  var draw = icon && window.vciMorph ? window.vciMorph(icon, keys) : null;
-  var shape = 0, raf = 0;
-  function morphTo(target) {
-    if (!draw || target === shape) return;
-    cancelAnimationFrame(raf);
-    var a = shape, start = performance.now(), D = reduce ? 0 : 600;
-    shape = target;
-    (function tick(now) {
-      var t = D ? Math.min((now - start) / D, 1) : 1;
-      draw(a, target, t * t * (3 - 2 * t));
-      raf = t < 1 ? requestAnimationFrame(tick) : 0;
-    })(start);
-  }
-  if (draw) draw(0, 0, 0);
 
   // Show one step (or none before the first key word); its children cascade in.
   var shown = null;
@@ -2334,7 +2339,6 @@
           { duration: 550, delay: 120 + k * 100, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
       });
     }
-    morphTo(i);
   }
 
   var queued = false;

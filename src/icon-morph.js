@@ -111,7 +111,7 @@
       });
     };
   }
-  window.vciMorph = makeMorph;
+  window.vciMarks = SHAPES; // scroll-story.js draws the marks inline
 
   var icon = document.querySelector('[vci-morph="icon"]');
   var items = Array.prototype.slice.call(document.querySelectorAll('[vci-morph="item"]'));
