@@ -2,7 +2,7 @@
 (function () {
   if (!window.IntersectionObserver || !Element.prototype.animate || !window.MutationObserver) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var CARDS = '.w-dyn-item,[vci-card],[vci-reveal-each]>*';
+  var CARDS = '.w-dyn-item,[vci-card],[vci-reveal-each]>*,[vci-reveal-item]';
   var SEL = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,[vci-button="root"],.w-button,[vci-reveal]:not([vci-reveal="false"])';
   var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,[vci-nav="component"],[vci-draw],[data-w-id]';
   var held = window.__revealHeld = [];

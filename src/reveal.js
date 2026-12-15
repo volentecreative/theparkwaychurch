@@ -1,11 +1,11 @@
 /* Fade-and-rise entrances in reading order: on load for on-screen content (held by reveal-early.js), on scroll for the rest.
-   vci-reveal="false" opts out, vci-reveal opts in; vci-reveal-delay/-duration or --reveal-delay/--reveal-duration tune timing. */
+   vci-reveal="false" opts out, vci-reveal opts in, vci-reveal-item marks one card (e.g. a step inside a slot); vci-reveal-delay/-duration or --reveal-delay/--reveal-duration tune timing. */
 (function () {
   if (!window.IntersectionObserver || !Element.prototype.animate) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Document order: a card is seen before its contents, which are then skipped as nested.
-  var CARDS = '.w-dyn-item,[vci-card],[vci-reveal-each]>*';
+  var CARDS = '.w-dyn-item,[vci-card],[vci-reveal-each]>*,[vci-reveal-item]';
   var DEFAULTS = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,[vci-button="root"],.w-button';
   var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,[vci-nav="component"],[vci-draw],[data-w-id]';
   var EASE = 'cubic-bezier(.2,.7,.2,1)', RISE = '0 1rem', STAGGER = 70, MAX_STAGGER = 5;
