@@ -21,6 +21,13 @@ is-stacked`; `section_intro`, not `section_home-about`. Before making a class,
 look for a utility or an existing block that already does the job. Use flex
 for rows and stacks; use grid only for a real two-way layout.
 
+## Gutters are variables
+
+Two Layout variables, never a typed number: `padding-global`
+(`clamp(1rem, 4vw, 2.5rem)`) is the gutter between content and the screen edge;
+`padding-inset` (1rem) is how far edge-to-edge cards (photo hero, nav pill) sit
+from the screen edge. Use `--nav-shown` to keep sticky things below the nav.
+
 ## Scripts hook onto attributes
 
 Scripts find elements by `vci-` attributes (or `fs-` for Finsweet), never by
