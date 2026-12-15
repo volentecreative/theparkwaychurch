@@ -2940,7 +2940,7 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
     each(it.querySelectorAll('[vci-history="content"]'), function (text) { text.style.translate = o ? (o * -24).toFixed(1) + 'px 0' : ''; });
     // the big faint year sits furthest back: it lags more than the text it belongs to
     var year = it.querySelector('[vci-history="year"]');
-    if (year) year.style.translate = o ? (o * -56).toFixed(1) + 'px 0' : '';
+    if (year) year.style.translate = o ? (o * -96).toFixed(1) + 'px 0' : '';
     each(it.querySelectorAll('[vci-history="image"]'), function (w, i) {
       w.style.translate = o ? (o * (48 + i * 40)).toFixed(1) + 'px 0' : '';
     });
