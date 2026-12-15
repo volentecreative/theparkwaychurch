@@ -2,7 +2,7 @@
    Starts Lenis if the page loads it; sideways trackpad swipes move it only while it is on screen.
    vci-history-layout / vci-history-photo (CMS options) become .is-<option> / .is-photo-<option> on the entry and its history_ parts.
    Every photo is a polaroid (.history_image-wrapper); they get .is-tilt-1..5 in turn so neighbours lean opposite ways.
-   Each entry's year (.history_year) sits large and faint behind its text. Wide only: [vci-history="scrub"] gets one jump link per year (cloned from [vci-history="scrub-link"])
+   Each entry's year ([vci-history="year"]) sits large and faint behind its text. Wide only: [vci-history="scrub"] gets one jump link per year (cloned from [vci-history="scrub-link"])
    joined by [vci-history="scrub-line"], whose first child fills with progress; the one background starts white, is paper by 1908,
    then eases toward brand-200; each .history_dot fills (.is-filled) as the progress line reaches it; text lags the track a little,
    and entries with long text (or too tall for the screen) get .is-long: their later paragraphs move to .history_content.is-more, after the photos.
@@ -41,23 +41,23 @@
       if (!v || v === fallback) return;
       var cls = prefix + v;
       item.classList.add(cls);
-      each(item.querySelectorAll('[class*="history_"]'), function (el) { el.classList.add(cls); });
+      each(item.querySelectorAll('*'), function (el) { el.classList.add(cls); });
     });
   }
   mark('vci-history-layout', 'is-', 'image-right');
   mark('vci-history-photo', 'is-photo-', 'inset-below');
   var tilt = 0;
-  each(section.querySelectorAll('.history_image-wrapper'), function (w) {
+  each(section.querySelectorAll('[vci-history="image"]'), function (w) {
     var img = w.querySelector('img');
     if (!img || img.classList.contains('w-dyn-bind-empty') || !img.getAttribute('src')) return w.classList.add('is-empty');
-    if (!w.closest('.is-intro, .is-full-image, .is-era')) w.classList.add('is-tilt-' + (tilt++ % 5 + 1));
+    if (!w.closest('.is-intro, .is-full-image, [vci-history="gap"]')) w.classList.add('is-tilt-' + (tilt++ % 5 + 1));
   });
 
   // the gap panel sits after the entry whose year it names
   each(section.querySelectorAll('[vci-history="gap"]'), function (gap) {
     var after = (gap.getAttribute('vci-history-after') || '').trim();
-    each(section.querySelectorAll('.history_item'), function (it) {
-      var y = it.querySelector('.history_head .history_year');
+    each(section.querySelectorAll('[vci-history="item"]'), function (it) {
+      var y = it.querySelector('[vci-history="year"]');
       if (y && after && y.textContent.trim() === after) it.after(gap);
     });
   });
@@ -65,7 +65,7 @@
   var track = section.querySelector('[vci-history="track"]');
   var bar = section.querySelector('[vci-history="progress"]');
   var hint = section.querySelector('[vci-history="hint"]');
-  var frame = track && track.closest('.history_sticky');
+  var frame = track && track.closest('[vci-history="sticky"]');
   if (!track || !frame) return;
   var wide = matchMedia('(min-width: 768px)'), dist = 0, queued = false;
   var line = track.querySelector('[vci-history="line"]');
@@ -73,7 +73,7 @@
   // brand-green progress path, drawn up to mid-screen
   var prog = line && line.querySelector('[vci-history="line-progress"]');
   var progLen = 0, progXs = [], SAMPLES = 400;
-  var items = Array.prototype.slice.call(track.querySelectorAll('.history_item'));
+  var items = Array.prototype.slice.call(track.querySelectorAll('[vci-history="item"]'));
   var gaps = Array.prototype.slice.call(track.querySelectorAll('[vci-history="gap"]'));
   var scrub = section.querySelector('[vci-history="scrub"]'), links = [];
   // year stops: { x: entry's centre in the track, year, link, left edge }; "Today" counts to this year
@@ -90,7 +90,7 @@
   if (tpl) {
     tpl.remove();
     items.forEach(function (it) {
-      var h = it.querySelector('.history_head .history_year');
+      var h = it.querySelector('[vci-history="year"]');
       var label = h && h.textContent.trim();
       if (!label) return;
       var a = tpl.cloneNode(true);
@@ -116,10 +116,10 @@
     // [vci-history="line-start"] (the intro's "1904 – Today"): the line begins just past it instead of at the left edge
     var start = track.querySelector('[vci-history="line-start"]'), sr = start && start.getBoundingClientRect();
     if (sr && sr.width) { cy = sr.top + sr.height / 2 - t.top; d = 'M' + (sr.right - t.left + 16).toFixed(1) + ' ' + cy.toFixed(1); }
-    each(track.querySelectorAll('.history_dot'), function (dot) {
+    each(track.querySelectorAll('[vci-history="dot"]'), function (dot) {
       var r = dot.getBoundingClientRect();
       if (!r.width) return;
-      var panel = dot.closest('.history_item, .history_gap').getBoundingClientRect();
+      var panel = dot.closest('[vci-history="item"], [vci-history="gap"]').getBoundingClientRect();
       var x = r.left + r.width / 2 - t.left, y = r.top + r.height / 2 - t.top, edge = panel.left - t.left;
       if (cy === null) { d = 'M0 ' + y.toFixed(1); }
       else if (Math.abs(y - cy) > 1) {
@@ -181,7 +181,7 @@
     // text, plus anything whose text would not fit the frame at this height
     items.forEach(function (it) { setLong(it, false); drift(it, 0); });
     items.forEach(function (it) {
-      var c = it.querySelector('.history_content'), b = it.querySelector('.history_body'), cs = getComputedStyle(it);
+      var c = it.querySelector('[vci-history="content"]'), b = it.querySelector('[vci-history="body"]'), cs = getComputedStyle(it);
       var wordy = b && b.textContent.trim().length > LONG_TEXT;
       if (wordy || (c && c.offsetHeight > it.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))) setLong(it, true);
     });
@@ -189,7 +189,7 @@
     section.style.height = frame.offsetHeight + dist + 'px';
     drawLine();
     var tr = track.getBoundingClientRect();
-    dots = Array.prototype.map.call(track.querySelectorAll('.history_dot'), function (d) {
+    dots = Array.prototype.map.call(track.querySelectorAll('[vci-history="dot"]'), function (d) {
       var r = d.getBoundingClientRect();
       return { el: d, x: r.left + r.width / 2 - tr.left };
     });
@@ -200,7 +200,7 @@
     }) : [];
     // the scrubber line runs from the first dot to the last
     if (scrubLine && links.length > 1) {
-      var sr = scrub.getBoundingClientRect(), dx = function (l) { var r = (l.el.querySelector('.history_scrub-dot') || l.el).getBoundingClientRect(); return r.left + r.width / 2 - sr.left; };
+      var sr = scrub.getBoundingClientRect(), dx = function (l) { var r = (l.el.querySelector('[vci-history="scrub-dot"]') || l.el).getBoundingClientRect(); return r.left + r.width / 2 - sr.left; };
       var x0 = dx(links[0]), x1 = dx(links[links.length - 1]);
       scrubLine.style.left = x0 + 'px';
       scrubLine.style.width = (x1 - x0) + 'px';
@@ -210,14 +210,14 @@
   function setLong(it, on) {
     if (!on) split(it, false);
     it.classList.toggle('is-long', on);
-    each(it.querySelectorAll('[class*="history_"]'), function (el) { el.classList.toggle('is-long', on); });
+    each(it.querySelectorAll('*'), function (el) { el.classList.toggle('is-long', on); });
     if (on) split(it, true);
   }
   // long entries: the second half of the paragraphs moves to .history_content.is-more, which sits after the photos
   function split(it, on) {
-    var b = it.querySelector('.history_body');
+    var b = it.querySelector('[vci-history="body"]');
     if (!on) {
-      if (it.__more) { each(it.__more.querySelectorAll('.history_body > *'), function (el) { b.appendChild(el); }); it.__more.remove(); it.__more = null; }
+      if (it.__more) { each(it.__more.querySelectorAll('[vci-history="body"] > *'), function (el) { b.appendChild(el); }); it.__more.remove(); it.__more = null; }
       return;
     }
     if (it.__more || !b || b.children.length < 2) return;
@@ -233,11 +233,11 @@
   }
   // text lags the track a little and its big year lags more; photos run ahead of it, and each photo stacked above another runs further ahead
   function drift(it, o) {
-    each(it.querySelectorAll('.history_content'), function (text) { text.style.translate = o ? (o * -24).toFixed(1) + 'px 0' : ''; });
+    each(it.querySelectorAll('[vci-history="content"]'), function (text) { text.style.translate = o ? (o * -24).toFixed(1) + 'px 0' : ''; });
     // the big faint year sits furthest back: it lags more than the text it belongs to
-    var year = it.querySelector('.history_year');
+    var year = it.querySelector('[vci-history="year"]');
     if (year) year.style.translate = o ? (o * -56).toFixed(1) + 'px 0' : '';
-    each(it.querySelectorAll('.history_image-wrapper'), function (w, i) {
+    each(it.querySelectorAll('[vci-history="image"]'), function (w, i) {
       w.style.translate = o ? (o * (48 + i * 40)).toFixed(1) + 'px 0' : '';
     });
   }
@@ -263,7 +263,7 @@
     }
     // era photos stack in one by one, oldest first, as the gap panel crosses the screen, so the pile grows with the years
     gaps.forEach(function (g) {
-      var gx = g.offsetLeft - p * dist, photos = g.querySelectorAll('.is-era'), n = photos.length;
+      var gx = g.offsetLeft - p * dist, photos = g.querySelectorAll('[vci-history="image"]'), n = photos.length;
       var f = Math.min(Math.max((vw * 0.95 - gx) / (vw * 0.45 + g.offsetWidth * 0.5), 0), 1);
       var count = gx + g.offsetWidth < 0 ? n : Math.round(f * n);
       if (count === g.__count) return;
@@ -282,9 +282,9 @@
       var on = mid < a.left ? -1 : f > 0.5 ? i + 1 : i;
       if (scrubFill) scrubFill.style.transform = 'scaleX(' + (mid < a.x ? 0 : (i + f) / Math.max(stops.length - 1, 1)).toFixed(4) + ')';
       stops.forEach(function (s, k) {
-        each(s.link.querySelectorAll('.history_scrub-dot'), function (el) { el.classList.toggle('is-past', k <= on); });
+        each(s.link.querySelectorAll('[vci-history="scrub-dot"]'), function (el) { el.classList.toggle('is-past', k <= on); });
         s.link.classList.toggle('is-active', k === on);
-        each(s.link.querySelectorAll('[class*="history_"]'), function (el) { el.classList.toggle('is-active', k === on); });
+        each(s.link.querySelectorAll('*'), function (el) { el.classList.toggle('is-active', k === on); });
         if (k === on) s.link.setAttribute('aria-current', 'step'); else s.link.removeAttribute('aria-current');
       });
     }

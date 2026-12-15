@@ -44,7 +44,7 @@
     var options = Array.prototype.slice.call(area.querySelectorAll('label'));
     if (options.length <= SEARCH_MIN) return;
     var none = dd.querySelector('[vci-filters="search-empty"]');
-    var wrap = input.closest('.list-filters_search') || input.parentElement;
+    var wrap = input.closest('[vci-filters="search"]') || input.parentElement;
     wrap.classList.add('is-active');
     var row = function (label) { return label.closest('.w-dyn-item') || label; };
     var name = function (label) {

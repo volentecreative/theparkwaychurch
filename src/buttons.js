@@ -77,7 +77,7 @@
   }
   // Tertiary: slide the two Webflow lines; `off` waits off the left edge, roles swap after
   function setupUnderline(link, under) {
-    var lines = under.querySelectorAll('.button_underline-line');
+    var lines = under.querySelectorAll('[vci-button="line"]');
     if (lines.length < 2) return;
     var on = lines[0], off = lines[1], sliding = false;
     on.style.transform = 'translateX(0)'; off.style.transform = 'translateX(-100%)';
@@ -102,11 +102,11 @@
   function transparent(c) { return !c || c === 'transparent' || /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\)/.test(c); }
 
   function setup(link) {
-    var box = link.querySelector('.button_type'), svg = link.querySelector('.button_shape');
-    var path = link.querySelector('.button_path');
+    var box = link.querySelector('[vci-button="type"]'), svg = link.querySelector('[vci-button="shape"]');
+    var path = link.querySelector('[vci-button="path"]');
     if (!box || link.__arch) return;
     link.__arch = true;
-    var under = box.querySelector('.button_underline');
+    var under = box.querySelector('[vci-button="underline"]');
     if (under && getComputedStyle(under).display !== 'none') return setupUnderline(link, under);
     if (!svg || !path) return;
 
@@ -127,7 +127,7 @@
     }
 
     // header pill outline uses the same arch geometry so its hover offset stays even
-    var pill = link.closest('.nav_pill'), pSvg = pill && pill.querySelector('.nav_pill-shape');
+    var pill = link.closest('[vci-nav="pill"]'), pSvg = pill && pill.querySelector('[vci-nav="pill-shape"]');
     var pPath = pSvg && kind === 'fill' ? pSvg.querySelectorAll('path') : null, PW = 0, PI = 0, follow = false;
     if (pPath && pPath.length) { pill.classList.add('is-ready'); pSvg.classList.add('is-ready'); } else pPath = null;
 
@@ -165,7 +165,7 @@
     if (window.ResizeObserver) { var ro = new ResizeObserver(measure); ro.observe(box); if (pPath) ro.observe(pill); } else addEventListener('resize', measure);
     measure(); if (document.fonts) document.fonts.ready.then(measure);
   }
-  // [vci-card] links hold a bare .button_type, so hovering anywhere on the card drives it
-  function init() { document.querySelectorAll('.button, [vci-card]').forEach(setup); }
+  // [vci-card] links hold a bare [vci-button="type"], so hovering anywhere on the card drives it
+  function init() { document.querySelectorAll('[vci-button="root"], [vci-card]').forEach(setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

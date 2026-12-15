@@ -9,7 +9,7 @@
     return;
   }
   // Real href gets .is-linked (hover style); empty or "#" drops the href.
-  var link = item.querySelector('a.announcement_link');
+  var link = item.querySelector('[vci-announcement="link"]');
   if (link) {
     var href = (link.getAttribute('href') || '').trim();
     if (!href || href === '#') link.removeAttribute('href');

@@ -9,8 +9,8 @@
   function mark(root) {
     if (!list || root.nodeType !== 1) return;
     var on = view === 'list';
-    var parts = root.matches('.content_card, .content_card-thumbnail') ? [root] : [];
-    parts = parts.concat(Array.prototype.slice.call(root.querySelectorAll('.content_card, .content_card-thumbnail')));
+    var parts = root.matches('[vci-content="card"], [vci-content="thumbnail"]') ? [root] : [];
+    parts = parts.concat(Array.prototype.slice.call(root.querySelectorAll('[vci-content="card"], [vci-content="thumbnail"]')));
     parts.forEach(function (el) { el.classList.toggle('is-list', on); });
   }
   function apply() {
@@ -75,14 +75,14 @@
     if (!document.startViewTransition || reduce) return change();
 
     var vh = innerHeight, named = [];
-    Array.prototype.some.call(list.querySelectorAll('.content_card'), function (card) {
+    Array.prototype.some.call(list.querySelectorAll('[vci-content="card"]'), function (card) {
       var r = card.getBoundingClientRect();
       if (r.bottom < -200 || !r.height) return false;
       if (r.top > vh + 200) return true; // below the fold: the rest are too
       var i = named.length / 2;
       card.style.viewTransitionName = 'vci-card-' + i;
       named.push(card);
-      var thumb = card.querySelector('.content_card-thumbnail');
+      var thumb = card.querySelector('[vci-content="thumbnail"]');
       if (thumb) thumb.style.viewTransitionName = 'vci-thumb-' + i;
       named.push(thumb);
       return named.length >= MAX * 2;

@@ -1,14 +1,14 @@
-/* Accordion: one .accordion_highlight glides to the hovered or focused .accordion_item (.is-active, .is-instant) and follows it while it opens. */
+/* Accordion: one [vci-accordion="highlight"] glides to the hovered or focused [vci-accordion="item"] (.is-active, .is-instant) and follows it while it opens. */
 (function () {
-  var hls = document.querySelectorAll('.accordion_highlight');
+  var hls = document.querySelectorAll('[vci-accordion="highlight"]');
   if (!hls.length) return;
   var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
 
   Array.prototype.forEach.call(hls, function (hl) {
     var frame = hl.parentElement;
-    var rows = Array.prototype.map.call(frame.querySelectorAll('.accordion_toggle'), function (t) {
-      return t.closest('.accordion_item') || t;
+    var rows = Array.prototype.map.call(frame.querySelectorAll('[vci-accordion="trigger"]'), function (t) {
+      return t.closest('[vci-accordion="item"]') || t;
     });
     if (!rows.length) return;
     var lit = null, over = null, leaveTimer = 0;

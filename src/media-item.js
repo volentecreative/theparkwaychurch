@@ -48,7 +48,7 @@
   if (more && name) more.setAttribute('href', filter('series', name));
 
   // Drop empty meta parts and the adjacent dot (classes have no passage)
-  Array.prototype.forEach.call(root.querySelectorAll('.content_card-meta > .w-dyn-bind-empty'), function (el) {
+  Array.prototype.forEach.call(root.querySelectorAll('[vci-media="meta"] > .w-dyn-bind-empty, [vci-content="meta"] > .w-dyn-bind-empty'), function (el) {
     var dot = el.nextElementSibling || el.previousElementSibling;
     if (dot && dot.textContent.trim() === '·') dot.remove();
     el.remove();
@@ -56,7 +56,7 @@
 
   var speaker = q('speaker');
   if (speaker) {
-    if (empty(speaker.querySelector('.media-item_speaker-name'))) speaker.remove();
+    if (empty(speaker.querySelector('[vci-media="speaker-name"]'))) speaker.remove();
     else Array.prototype.forEach.call(speaker.querySelectorAll('img.w-dyn-bind-empty, .w-dyn-bind-empty'), function (e) { e.remove(); });
   }
 

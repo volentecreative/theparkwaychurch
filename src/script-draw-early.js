@@ -2,7 +2,7 @@
 (function () {
   if (!window.IntersectionObserver || !Element.prototype.animate || !window.MutationObserver) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SEL = '.text-style-script, [vci-draw]:not([vci-draw="false"])', held = [];
+  var SEL = '[vci-draw]:not([vci-draw="false"])', held = [];
   function hold(n) { if (n.__held) return; n.__held = true; n.style.color = 'transparent'; held.push(n); }
   function scan(n) {
     if (n.nodeType !== 1) return;

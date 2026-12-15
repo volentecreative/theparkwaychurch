@@ -1,7 +1,7 @@
-/* Sticky .nav_component: leaves with the page on scroll down, .is-hidden holds it out; returns on scroll up, top, focus, or pointer rest (desktop).
+/* Sticky [vci-nav="component"]: leaves with the page on scroll down, .is-hidden holds it out; returns on scroll up, top, focus, or pointer rest (desktop).
    Publishes --nav-shown on <html>: how many px of the header currently cover the top of the screen, so other sticky bars can sit below it. */
 (function () {
-  var nav = document.querySelector('.nav_component');
+  var nav = document.querySelector('[vci-nav="component"]');
   if (!nav) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) nav.style.transition = 'none';
   var last = 0, travel = 0, user = false;

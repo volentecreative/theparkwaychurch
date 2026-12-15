@@ -13,13 +13,13 @@
 
   // buttons.js draws the SVG and may not have run yet
   function shapeOf(pill) {
-    var svg = pill.querySelector('.nav_pill-shape');
-    return svg && svg.viewBox && svg.querySelector('.nav_pill-fill') ? svg : null;
+    var svg = pill.querySelector('[vci-nav="pill-shape"]');
+    return svg && svg.viewBox && svg.querySelector('[vci-nav="pill-fill"]') ? svg : null;
   }
 
   function init(pill) {
     var svg = shapeOf(pill);
-    var lists = Array.prototype.slice.call(pill.querySelectorAll('.nav_dropdown-list'));
+    var lists = Array.prototype.slice.call(pill.querySelectorAll('.w-dropdown-list'));
     if (!svg || !lists.length) return;
     var hasPointer = !!window.PointerEvent;
 
@@ -27,7 +27,7 @@
     var CROSSFADE = 110; // ms
 
     var icons = lists.map(function (l) {
-      return l.parentElement.querySelector('.nav_dropdown-icon');
+      return l.parentElement.querySelector('.w-icon-dropdown-toggle');
     });
     // Style-panel top padding, read fresh each time, before the bridge (see measure) is added.
     function ownPad(l) {
@@ -41,7 +41,7 @@
 
     var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('class', 'nav_pill-drop');
-    path.setAttribute('fill', getComputedStyle(svg.querySelector('.nav_pill-fill')).fill);
+    path.setAttribute('fill', getComputedStyle(svg.querySelector('[vci-nav="pill-fill"]')).fill);
 
     var cur = { x0: 0, x1: 0, h: 0 };
     var tgt = { x0: 0, x1: 0, h: 0 };
@@ -83,10 +83,10 @@
     // Moved into .nav_links (behind tabs) on desktop, else the list would cover the tab label.
     // No highlight element: native :hover stays.
     function fluidHover(list) {
-      var hl = list.querySelector('.nav_dropdown-highlight');
-      var bar = pill.querySelector('.nav_links');
+      var hl = list.querySelector('[vci-nav="dropdown-highlight"]');
+      var bar = pill.querySelector('[vci-nav="links"]');
       var dd = list.parentElement;
-      var tab = dd.querySelector('.nav_dropdown-toggle');
+      var tab = dd.querySelector('.w-dropdown-toggle');
       var none = { clear: function () {}, engage: function () {}, refresh: function () {}, owns: false };
       if (!hl || !bar || !tab || !hasPointer) return none;
       if (hl.parentNode !== bar) bar.insertBefore(hl, bar.firstChild);
@@ -96,7 +96,7 @@
       var range = document.createRange();
 
       function links() {
-        return Array.prototype.slice.call(list.querySelectorAll('.nav_dropdown-link'));
+        return Array.prototype.slice.call(list.querySelectorAll('a'));
       }
 
       // Target box in .nav_links coordinates; tab = label + links' padding.
@@ -180,7 +180,7 @@
         if (engaged && tab.matches(':focus-visible')) show(tab);
       });
       list.addEventListener('focusin', function (e) {
-        var a = e.target.closest && e.target.closest('.nav_dropdown-link');
+        var a = e.target.closest && e.target.closest('a');
         if (engaged && a) show(a);
       });
       dd.addEventListener('focusout', function (e) {
@@ -215,18 +215,18 @@
     // Sized as label + dropdown links' padding. Fades when the pointer enters the links.
     // No element: tabs keep native hover.
     function tabHover() {
-      var bar = pill.querySelector('.nav_links');
-      var hl = bar && bar.querySelector('.nav_links-highlight');
+      var bar = pill.querySelector('[vci-nav="links"]');
+      var hl = bar && bar.querySelector('[vci-nav="links-highlight"]');
       if (!hl || !hasPointer) return { update: function () {} };
       var lit = null;
       var over = null; // tab under pointer/focus
       var leaveTimer = 0;
-      var tabs = Array.prototype.slice.call(bar.querySelectorAll('.nav_link'));
+      var tabs = Array.prototype.slice.call(bar.querySelectorAll('[vci-nav="tab"]'));
       if (!tabs.length) return { update: function () {} };
       var range = document.createRange();
 
       function place(tab, glide) {
-        var link = lists[0].querySelector('.nav_dropdown-link');
+        var link = lists[0].querySelector('a');
         var lc = link ? getComputedStyle(link) : null;
         var px = function (v) {
           return parseFloat(v) || 0;
@@ -295,7 +295,7 @@
     function animate(list, frames, timing) {
       if (reduce.matches || !list.animate) return;
       Array.prototype.forEach.call(list.children, function (el) {
-        if (el.classList.contains('nav_dropdown-highlight')) return; // fade is in Webflow
+        if (el.getAttribute('vci-nav') === 'dropdown-highlight') return; // fade is in Webflow
         running.push(el.animate(frames, timing));
       });
     }
@@ -616,7 +616,7 @@
   }
 
   function start() {
-    var pill = document.querySelector('.nav_pill');
+    var pill = document.querySelector('[vci-nav="pill"]');
     // no pill, old engine, or double include: stay stock
     if (!pill || !window.MutationObserver || !window.requestAnimationFrame || !pill.classList || pill.__dropdown) return;
     pill.__dropdown = true;

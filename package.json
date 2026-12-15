@@ -1,12 +1,12 @@
 {
   "name": "theparkwaychurch",
-  "version": "0.9.121",
+  "version": "0.9.122",
   "description": "Site code for The Parkway Church Webflow build, served from jsDelivr.",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.js",
-    "check": "node --check dist/parkway.js && node --check dist/parkway-head.js"
+    "check": "node --check dist/parkway.js && node --check dist/parkway-head.js && node scripts/check-script-hooks.mjs"
   },
   "engines": {
     "node": ">=18.17"

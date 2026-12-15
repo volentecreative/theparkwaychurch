@@ -5,9 +5,9 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Document order: a card is seen before its contents, which are then skipped as nested.
-  var CARDS = '.w-dyn-item,.card_component,[class$="_card"],[class*="_card "],[class*="-card"],[class$="_item"],[class*="_item "]';
-  var DEFAULTS = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,.button,.w-button';
-  var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,.nav_component,.text-style-script,[data-w-id]';
+  var CARDS = '.w-dyn-item,[vci-card],[vci-reveal-each]>*';
+  var DEFAULTS = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,[vci-button="root"],.w-button';
+  var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,[vci-nav="component"],[vci-draw],[data-w-id]';
   var EASE = 'cubic-bezier(.2,.7,.2,1)', RISE = '0 1rem', STAGGER = 70, MAX_STAGGER = 5;
   var DURATION = 600;
   // Media only fades on load: a rising full-bleed image would open a gap at its edge.
@@ -30,7 +30,7 @@
   }
 
   function init() {
-    var root = document.querySelector('main') || document.querySelector('.main-wrapper') || document.body;
+    var root = document.querySelector('main') || document.body;
     var found = root.querySelectorAll(DEFAULTS + ',[vci-reveal]:not([vci-reveal="false"])');
     var targets = [], set = new Set();
     for (var i = 0; i < found.length; i++) {

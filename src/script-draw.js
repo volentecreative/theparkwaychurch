@@ -1,4 +1,4 @@
-/* Writes .text-style-script and [vci-draw] lettering on as it scrolls into view (paths from script-draw-paths.js). */
+/* Writes [vci-draw] lettering on as it scrolls into view (paths from script-draw-paths.js). */
 (function () {
   var PATHS = window.__scriptDrawPaths || {};
   if (!window.IntersectionObserver || !Element.prototype.animate) return;
@@ -98,7 +98,7 @@
 
   function init() {
     window.__scriptDrawReady = true; // tells script-draw-early.js to leave the rest to us
-    var els = document.querySelectorAll('.text-style-script, [vci-draw]:not([vci-draw="false"])');
+    var els = document.querySelectorAll('[vci-draw]:not([vci-draw="false"])');
     if (!els.length) return;
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {

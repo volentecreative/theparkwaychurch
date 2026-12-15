@@ -1,4 +1,4 @@
-/*! The Parkway Church site code v0.9.121. Built from src/, do not edit. */
+/*! The Parkway Church site code v0.9.122. Built from src/, do not edit. */
 /* ---- src/image-sizes-fix.js ---- */
 /* Head: corrects Webflow image sizes attributes before images load. */
 (function(){var d=new WeakSet(),ro='ResizeObserver'in window?new ResizeObserver(function(es){es.forEach(function(e){if(e.contentRect.width&&fix(e.target))ro.unobserve(e.target)})}):null;
@@ -14,7 +14,7 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
 (function () {
   if (!window.IntersectionObserver || !Element.prototype.animate || !window.MutationObserver) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SEL = '.text-style-script, [vci-draw]:not([vci-draw="false"])', held = [];
+  var SEL = '[vci-draw]:not([vci-draw="false"])', held = [];
   function hold(n) { if (n.__held) return; n.__held = true; n.style.color = 'transparent'; held.push(n); }
   function scan(n) {
     if (n.nodeType !== 1) return;
@@ -37,16 +37,16 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
 (function () {
   if (!window.IntersectionObserver || !Element.prototype.animate || !window.MutationObserver) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var CARDS = '.w-dyn-item,.card_component,[class$="_card"],[class*="_card "],[class*="-card"],[class$="_item"],[class*="_item "]';
-  var SEL = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,.button,.w-button,[vci-reveal]:not([vci-reveal="false"])';
-  var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,.nav_component,.text-style-script,[data-w-id]';
+  var CARDS = '.w-dyn-item,[vci-card],[vci-reveal-each]>*';
+  var SEL = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,[vci-button="root"],.w-button,[vci-reveal]:not([vci-reveal="false"])';
+  var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,[vci-nav="component"],[vci-draw],[data-w-id]';
   var held = window.__revealHeld = [];
   function off(el) {
     var o = el.closest('[vci-reveal]');
     return !!o && (o.getAttribute('vci-reveal') || '').toLowerCase() === 'false';
   }
   function hold(n) {
-    if (n.__revealHeld || !n.closest('main,.main-wrapper') || n.closest(SKIP) || off(n)) return;
+    if (n.__revealHeld || !n.closest('main') || n.closest(SKIP) || off(n)) return;
     n.__revealHeld = true;
     n.style.opacity = '0';
     held.push(n);
@@ -186,8 +186,8 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
   function mark(root) {
     if (!list || root.nodeType !== 1) return;
     var on = view === 'list';
-    var parts = root.matches('.content_card, .content_card-thumbnail') ? [root] : [];
-    parts = parts.concat(Array.prototype.slice.call(root.querySelectorAll('.content_card, .content_card-thumbnail')));
+    var parts = root.matches('[vci-content="card"], [vci-content="thumbnail"]') ? [root] : [];
+    parts = parts.concat(Array.prototype.slice.call(root.querySelectorAll('[vci-content="card"], [vci-content="thumbnail"]')));
     parts.forEach(function (el) { el.classList.toggle('is-list', on); });
   }
   function apply() {
@@ -252,14 +252,14 @@ var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function
     if (!document.startViewTransition || reduce) return change();
 
     var vh = innerHeight, named = [];
-    Array.prototype.some.call(list.querySelectorAll('.content_card'), function (card) {
+    Array.prototype.some.call(list.querySelectorAll('[vci-content="card"]'), function (card) {
       var r = card.getBoundingClientRect();
       if (r.bottom < -200 || !r.height) return false;
       if (r.top > vh + 200) return true; // below the fold: the rest are too
       var i = named.length / 2;
       card.style.viewTransitionName = 'vci-card-' + i;
       named.push(card);
-      var thumb = card.querySelector('.content_card-thumbnail');
+      var thumb = card.querySelector('[vci-content="thumbnail"]');
       if (thumb) thumb.style.viewTransitionName = 'vci-thumb-' + i;
       named.push(thumb);
       return named.length >= MAX * 2;

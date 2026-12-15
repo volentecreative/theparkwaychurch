@@ -48,17 +48,15 @@
 
   function clean(t, n) { return (t || '').replace(/\s+/g, ' ').trim().slice(0, n || 80); }
 
-  // Where on the page something is: nav, footer, or the section's id / class name / heading.
+  // Where on the page something is: nav, footer, or the section's id or first heading.
   function where(el) {
-    if (el.closest('.nav_component')) return 'nav';
-    if (el.closest('footer, .footer_component')) return 'footer';
-    var sec = el.closest('section, [class*="section_"]');
+    if (el.closest('[vci-nav="component"]')) return 'nav';
+    if (el.closest('footer')) return 'footer';
+    var sec = el.closest('section');
     return sec ? sectionName(sec) : 'page';
   }
   function sectionName(sec) {
     if (sec.id) return sec.id;
-    var m = String(sec.className).match(/section_([a-z0-9-]+)/);
-    if (m) return m[1];
     var h = sec.querySelector('h1, h2, h3');
     return h ? clean(h.textContent, 60) : 'section';
   }
@@ -88,7 +86,7 @@
       if (type === 'give') send('give_click', { location: loc });
       if (type === 'connect') send('connect_click', { location: loc });
     }
-    var toggle = e.target.closest && e.target.closest('.accordion_toggle');
+    var toggle = e.target.closest && e.target.closest('[vci-accordion="trigger"]');
     if (toggle) {
       setTimeout(function () {
         if (toggle.getAttribute('aria-expanded') !== 'false') send('faq_open', { question: clean(toggle.innerText || toggle.textContent, 100) });
@@ -130,8 +128,8 @@
         }
       });
     }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
-    Array.prototype.forEach.call(d.querySelectorAll('main section, main [class*="section_"]'), function (sec) {
-      if (!sec.parentElement.closest('section, [class*="section_"]')) io.observe(sec);
+    Array.prototype.forEach.call(d.querySelectorAll('main section'), function (sec) {
+      if (!sec.parentElement.closest('section')) io.observe(sec);
     });
   }
 

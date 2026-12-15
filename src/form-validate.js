@@ -16,7 +16,7 @@
     return input.validity.valid;
   }
   function mark(input, on) {
-    var field = input.closest('.input_field');
+    var field = input.closest('[vci-form="field"]');
     if (field) field.classList.toggle('is-invalid', on);
   }
 

@@ -1,4 +1,4 @@
-/* [vci-fan="true"] row of photos: side photos start pulled toward the featured one (.is-featured, else middle) and spread as the row scrolls in.
+/* [vci-fan="true"] row of photos: side photos start pulled toward the featured one ([vci-fan="featured"], else middle) and spread as the row scrolls in.
    Writes transform on each item's first child only (reveal.js may animate the item). Off at 767px and down and under reduced motion. */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -7,7 +7,7 @@
   var EASE = 0.06;   // smoothing: share of the remaining distance covered each frame (lower = softer)
   var rows = Array.prototype.map.call(document.querySelectorAll('[vci-fan="true" i]'), function (el) {
     var kids = Array.prototype.slice.call(el.children);
-    var hub = kids.filter(function (k) { return k.classList.contains('is-featured'); })[0] || kids[Math.floor(kids.length / 2)];
+    var hub = kids.filter(function (k) { return k.getAttribute('vci-fan') === 'featured'; })[0] || kids[Math.floor(kids.length / 2)];
     return hub && { el: el, hub: hub, items: kids.filter(function (k) { return k !== hub && k.firstElementChild; }) };
   }).filter(Boolean);
   if (!rows.length) return;

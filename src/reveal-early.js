@@ -2,16 +2,16 @@
 (function () {
   if (!window.IntersectionObserver || !Element.prototype.animate || !window.MutationObserver) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var CARDS = '.w-dyn-item,.card_component,[class$="_card"],[class*="_card "],[class*="-card"],[class$="_item"],[class*="_item "]';
-  var SEL = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,.button,.w-button,[vci-reveal]:not([vci-reveal="false"])';
-  var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,.nav_component,.text-style-script,[data-w-id]';
+  var CARDS = '.w-dyn-item,[vci-card],[vci-reveal-each]>*';
+  var SEL = CARDS + ',h1,h2,h3,h4,h5,h6,p,blockquote,img,picture,video,figure,[vci-button="root"],.w-button,[vci-reveal]:not([vci-reveal="false"])';
+  var SKIP = 'nav,header,[role="dialog"],.w-nav,.w-dropdown,[vci-nav="component"],[vci-draw],[data-w-id]';
   var held = window.__revealHeld = [];
   function off(el) {
     var o = el.closest('[vci-reveal]');
     return !!o && (o.getAttribute('vci-reveal') || '').toLowerCase() === 'false';
   }
   function hold(n) {
-    if (n.__revealHeld || !n.closest('main,.main-wrapper') || n.closest(SKIP) || off(n)) return;
+    if (n.__revealHeld || !n.closest('main') || n.closest(SKIP) || off(n)) return;
     n.__revealHeld = true;
     n.style.opacity = '0';
     held.push(n);
