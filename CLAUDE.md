@@ -15,3 +15,40 @@ on: `page-nav_`, `lead-statement_`, `pagination_`. A page prefix (`home-`,
 `sundays-`, `leadership_`) is only for a block used on that page alone; once a
 second page uses it, rename the folder. `node scripts/check-class-names.mjs`
 flags any page-named class found on another page.
+
+Name a class for its job, never its spot: `stack-large`, not `aside_layout
+is-stacked`; `section_intro`, not `section_home-about`. Before making a class,
+look for a utility or an existing block that already does the job. Use flex
+for rows and stacks; use grid only for a real two-way layout.
+
+## Scripts hook onto attributes
+
+Scripts find elements by `vci-` attributes (or `fs-` for Finsweet), never by
+class, so classes can be renamed freely. State classes the scripts add
+(`is-active`, `is-visible`, `w-*`) are the only classes allowed in selectors.
+`npm run check` fails on any other class selector.
+
+`set_attributes` replaces an element's whole attribute list: re-send the ones
+you keep. Designer's "Clean up unused styles" deletes state classes the scripts
+add at runtime, so re-create any it removes.
+
+## Every breakpoint
+
+A page is done only when it works at 390, 768, and 991 wide, not just desktop.
+Run `npm run check:responsive` after publishing, then look at screenshots at
+those widths before reporting anything as fixed. Rules that kept breaking:
+
+- Keep the heading before its content in the markup. Don't use `order` to move
+  text on phones; only images may be reordered.
+- A desktop `max-width` or fixed column count needs a tablet reset, or text
+  runs 150 characters a line and rows of 4 orphan an item. Tablets get 2
+  columns; steps and timelines stack below 992.
+- Nothing may be wider than the screen. An `<svg>` without a size is 300px
+  wide. Overflow also makes the drawer scroll lock shift the page.
+- Long lists of controls (filters, page nav) go in a drawer or menu on phones.
+- Build a phone-only change as a combo class whose base is empty and whose
+  rules are set at the small breakpoint, so desktop is untouched.
+- Corner art (the kids ribbon) must never sit on top of text; on phones it
+  moves to the bottom corner.
+- Style overrides inside a component variant can't be changed through the API;
+  edit them in the Designer.
