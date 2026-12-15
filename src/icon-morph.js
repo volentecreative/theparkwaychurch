@@ -1,7 +1,7 @@
-/* Scroll-driven icon morph. A sticky <svg vci-morph="icon"> tweens between the mission marks as
-   the tops of [vci-morph="item"][vci-morph-shape="delight|display|declare"] blocks pass the middle of the screen.
-   Tops, not centres: each pillar takes over as its heading reaches mid-screen, so the items can be as tall as their
-   text (no padded min-height) and the last shape still lands while the icon is sticky.
+/* Scroll-driven icon morph. A sticky <svg vci-morph="icon"> tweens between the mission marks as the centres of
+   [vci-morph="item"][vci-morph-shape="delight|display|declare"] blocks pass the middle of the screen.
+   Each item is a full screen tall with its text centred, so a shape is whole while its text sits mid-screen and
+   tweens to the next as the next block's text comes up.
    The svg needs as many <path> children as the shapes have (two). Snaps instead of tweening for reduced motion. */
 (function () {
   var SHAPES = {
@@ -95,7 +95,7 @@
   function update() {
     queued = false;
     var mid = window.innerHeight / 2;
-    var tops = items.map(function (el) { return el.getBoundingClientRect().top; });
+    var tops = items.map(function (el) { var r = el.getBoundingClientRect(); return r.top + r.height / 2; });
     var i = 0;
     while (i < tops.length - 1 && mid > tops[i + 1]) i++;
     var t = 0;
