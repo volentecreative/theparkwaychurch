@@ -18,7 +18,7 @@
       'M5.56,19.78c-.32,0-.65-.02-.97-.05-.21-1.96.2-3.88,1.21-5.53l1.24-2.04-1.24-2.05c-1.01-1.65-1.42-3.57-1.22-5.53.33-.03.65-.05.98-.05,1.62,0,3.2.44,4.550,1.27l2.05,1.24,2.04-1.24c1.36-.83,2.93-1.27,4.56-1.27.32,0,.64.02.97.05.2,1.96-.21,3.88-1.21,5.53l-1.25,2.05,1.25,2.04c1,1.65,1.42,3.57,1.21,5.53-.32.03-.65.05-.97.05h0c-1.63,0-3.2-.44-4.56-1.26l-2.04-1.25-2.05,1.25C8.76,19.35,7.18,19.78,5.56,19.78Z'
     ]
   };
-  var N = 72; // sample points per path
+  var N = 160; // sample points per path
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var icon = document.querySelector('[vci-morph="icon"]');
   var items = Array.prototype.slice.call(document.querySelectorAll('[vci-morph="item"]'));
@@ -31,13 +31,38 @@
   probe.setAttribute('aria-hidden', 'true');
   probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
   document.body.appendChild(probe);
+  // Even samples miss the corners and cut across them, so sample densely, find the sharp turns, and pin the
+  // nearest even sample to each exact corner. Keeps the point count equal across shapes (needed to tween).
+  var DENSE = 1600, K = 4, CORNER = Math.PI / 6; // 30 degrees
   function sample(d) {
     var p = document.createElementNS(SVG_NS, 'path');
     p.setAttribute('d', d);
     probe.appendChild(p);
-    var len = p.getTotalLength(), pts = [];
-    for (var i = 0; i < N; i++) { var q = p.getPointAtLength(len * i / N); pts.push([q.x, q.y]); }
+    var len = p.getTotalLength(), pts = [], dense = [], i;
+    for (i = 0; i < N; i++) { var q = p.getPointAtLength(len * i / N); pts.push([q.x, q.y]); }
+    for (i = 0; i < DENSE; i++) { var r = p.getPointAtLength(len * i / DENSE); dense.push([r.x, r.y]); }
     probe.removeChild(p);
+    function turn(j) {
+      var a = dense[(j - K + DENSE) % DENSE], b = dense[j], c = dense[(j + K) % DENSE];
+      var ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1];
+      var m = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+      return m ? Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / m))) : 0;
+    }
+    var angles = [];
+    for (i = 0; i < DENSE; i++) angles.push(turn(i));
+    var pinned = {};
+    for (i = 0; i < DENSE; i++) {
+      if (angles[i] < CORNER) continue;
+      var peak = true;
+      for (var o = 1; o <= K && peak; o++) {
+        if (angles[(i + o) % DENSE] > angles[i] || angles[(i - o + DENSE) % DENSE] >= angles[i]) peak = false;
+      }
+      if (!peak) continue;
+      var j = Math.round(i * N / DENSE) % N;
+      if (pinned[j]) j = pinned[(j + 1) % N] ? (j - 1 + N) % N : (j + 1) % N;
+      pinned[j] = true;
+      pts[j] = dense[i];
+    }
     return pts;
   }
   var sampled = {};
