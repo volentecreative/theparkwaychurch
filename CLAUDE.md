@@ -50,6 +50,9 @@ those widths before reporting anything as fixed. Rules that kept breaking:
   rules are set at the small breakpoint, so desktop is untouched.
 - Corner art (the kids ribbon) must never sit on top of text; on phones it
   moves to the bottom corner.
+- Never put `vci-reveal` on a rounded `overflow: hidden` box that holds parallax
+  media: Chrome drops the corner clip until a resize. Turn the reveal off on the
+  box (`vci-reveal="false"`); don't patch corners with `clip-path`.
 - The API can set variant style overrides (set_variant_styles) but can't add or
   move elements inside a component's slot; do that in the Designer.
 - One dropdown per choice: when a component needs two (Color and Size), nest an
