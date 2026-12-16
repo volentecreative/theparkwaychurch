@@ -174,6 +174,9 @@ export function toFields(ev) {
     slug: `${slugify(name)}-${date}-${id.slice(-6)}`,
     start: start.toISOString(),
     end: end ? end.toISOString() : null,
+    // Plain-text copies for the Events page's schema.org markup (a bound Date renders as prose).
+    'start-iso': allDay ? ev.start.date : start.toISOString(),
+    'end-iso': end ? (allDay ? minusDay(ev.end?.date || ev.start.date) : end.toISOString()) : null,
     'all-day': allDay,
     time,
     location,
