@@ -3,6 +3,7 @@
 //   overflow  the page is wider than the screen, so phones zoom out and scroll sideways
 //   order     a flex/grid `order` below 0 moves text above where it sits in the markup (images may move)
 //   heading   a section's first heading sits below a large image, so the title comes after the content
+//   nav       the header doesn't span the screen, or covers the page title (navbar style and page-wrapper overlay out of step)
 // Usage: npm run check:responsive [-- base-url]   (needs `npm install` once for playwright)
 import { chromium } from 'playwright';
 
@@ -26,6 +27,13 @@ for (const width of widths) {
       const out = [];
       const W = document.documentElement.clientWidth;
       if (window.innerWidth > W + 1) out.push(`overflow: page is ${window.innerWidth}px wide`);
+      // a navbar left on "Over hero" without its page-wrapper is-nav-overlay shrinks, and a Plain hero needs both off
+      const nav = document.querySelector('[vci-nav="component"]'), title = document.querySelector('h1');
+      if (nav) {
+        const n = nav.getBoundingClientRect();
+        if (n.width < W - 1) out.push(`nav: header is ${Math.round(n.width)}px wide, not the full ${W}px`);
+        if (title && title.getBoundingClientRect().height && title.getBoundingClientRect().top < n.bottom) out.push(`nav: the page title starts under the header`);
+      }
       const label = (el) => (el.getAttribute('class') || el.tagName.toLowerCase()).split(' ')[0];
       const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
       for (const el of document.querySelectorAll('main *')) {
