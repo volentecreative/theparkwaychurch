@@ -2700,16 +2700,21 @@ window.__scriptDrawPaths = {"Winter":{"width":0.0802,"paths":[{"d":"M.065-.190C.
   // Draws the path through every year dot, with rounded 90° turns at panel edges; .is-drawn hides the stand-in line.
   function drawLine() {
     if (!path) return;
+    // a dot fewer than MIN_STEP px off the line is nudged onto it, so the line never makes a tiny bump;
+    // larger offsets become a real step with corners of at least MIN_STEP / 2
+    var dotEls = track.querySelectorAll('[vci-history="dot"]');
+    each(dotEls, function (dot) { dot.style.translate = ''; });
     if (!wide.matches) { track.classList.remove('is-drawn'); return; }
-    var t = track.getBoundingClientRect(), R = 24, cy = null, d = '';
+    var t = track.getBoundingClientRect(), R = 24, MIN_STEP = 32, cy = null, d = '';
     // [vci-history="line-start"] (the intro's "1904 – Today"): the line begins just past it instead of at the left edge
     var start = track.querySelector('[vci-history="line-start"]'), sr = start && start.getBoundingClientRect();
     if (sr && sr.width) { cy = sr.top + sr.height / 2 - t.top; d = 'M' + (sr.right - t.left + 16).toFixed(1) + ' ' + cy.toFixed(1); }
-    each(track.querySelectorAll('[vci-history="dot"]'), function (dot) {
+    each(dotEls, function (dot) {
       var r = dot.getBoundingClientRect();
       if (!r.width) return;
       var panel = dot.closest('[vci-history="item"], [vci-history="gap"]').getBoundingClientRect();
       var x = r.left + r.width / 2 - t.left, y = r.top + r.height / 2 - t.top, edge = panel.left - t.left;
+      if (cy !== null && Math.abs(y - cy) < MIN_STEP) { dot.style.translate = '0 ' + (cy - y).toFixed(1) + 'px'; y = cy; }
       if (cy === null) { d = 'M0 ' + y.toFixed(1); }
       else if (Math.abs(y - cy) > 1) {
         var s = y > cy ? 1 : -1, k = Math.min(R, Math.abs(y - cy) / 2);
