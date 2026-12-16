@@ -30,7 +30,7 @@ into the Events collection), and a few fixed facts.
 
 JSON-LD in the site head: `@type: Church` (a `Place` /
 `LocalBusiness`-family type) with name, url, logo, address (5600 Virginia
-Parkway, McKinney, TX 75070), geo, telephone, email, sameAs (Facebook, etc.).
+Parkway, McKinney, TX 75071), geo, telephone, email, sameAs (Facebook, etc.).
 These rarely change, so hard-coding them is fine. Keep them in one place.
 
 ### 2. Service times, from the CMS, not code
