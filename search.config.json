@@ -1,0 +1,31 @@
+{
+  "site": "https://theparkwaychurch.webflow.io",
+  "types": [
+    { "id": "sermon", "label": "Sermons" },
+    { "id": "class", "label": "Classes" },
+    { "id": "article", "label": "Articles" },
+    { "id": "page", "label": "Pages" },
+    { "id": "person", "label": "People" }
+  ],
+  "latest": { "type": "sermon", "label": "Latest sermons" },
+  "lists": [
+    {
+      "path": "/media", "prefix": "/media/", "fresh": true,
+      "type": "sermon", "types": { "Sermon": "sermon", "Class": "class" },
+      "fields": {
+        "kind": "[fs-list-field=\"type\"]", "title": "[fs-list-field=\"title\"]", "speaker": "[fs-list-field=\"speaker\"]",
+        "series": "[fs-list-field=\"series\"]", "passage": "[fs-list-field=\"passage\"]", "date": "[fs-list-field=\"date\"]",
+        "image": "[vci-content=\"thumbnail\"] img@src"
+      }
+    },
+    {
+      "path": "/resources/articles", "prefix": "/articles/", "type": "article", "text": "[vci-read-time=\"source\"]",
+      "fields": {
+        "title": "[vci-content=\"card\"] h3", "speaker": "[fs-list-field=\"author\"]", "date": "[vci-date]",
+        "image": "[vci-content=\"thumbnail\"] img@src"
+      }
+    }
+  ],
+  "private": ["/search", "/404", "/sample-result"],
+  "floor": { "sermon": 450, "class": 300, "article": 65, "page": 14, "person": 8 }
+}
